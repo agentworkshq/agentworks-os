@@ -4,3 +4,60 @@ Open-source, self-hosted operating system for founders and small startups.
 Modular monolith: React + Spring Boot. Module 1: Projects.
 
 By AgentWorks HQ (https://agentworkshq.dev). Licensed under Apache-2.0.
+
+## Run locally
+
+### Prerequisites
+
+- Java 21 and Maven
+- Node.js 24
+- Docker with Docker Compose
+
+### 1. Start PostgreSQL and Mailpit
+
+```sh
+docker compose up -d
+```
+
+Mail sent by the API appears in Mailpit at http://localhost:8025.
+
+### 2. Start the API
+
+```sh
+mvn -f apps/api spring-boot:run
+```
+
+The API listens on http://localhost:8080. Check it at http://localhost:8080/api/actuator/health.
+
+### 3. Start the web app
+
+In a second terminal:
+
+```sh
+cd apps/web
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The home page shows the API status. Requests to `/api` are forwarded to the API.
+
+## Configuration
+
+The defaults work for local development without any setup. [.env.example](.env.example) lists every variable.
+
+Docker Compose reads a `.env` file in the repository root. The API does not: it reads environment
+variables, so set any overrides in the shell that starts it. To load the whole file in a POSIX shell:
+
+```sh
+cp .env.example .env
+set -a && . ./.env && set +a
+```
+
+If port 5432 is already in use, set `POSTGRES_PORT` to a free port and use the same port in `DB_URL`.
+
+## Build and test
+
+```sh
+mvn -f apps/api verify   # needs Docker running for the integration tests
+cd apps/web && npm install && npm run build
+```
