@@ -1,0 +1,46 @@
+package dev.agentworkshq.os.shared.constants;
+
+import java.util.Locale;
+import java.util.Optional;
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+
+/**
+ * Error codes returned to clients. The constant name is the stable code, so existing constants are
+ * never renamed or reused. Add a constant whenever a feature needs one.
+ */
+@Getter
+public enum ErrorMessages {
+    E001(HttpStatus.NOT_FOUND, "Resource not found"),
+    E002(HttpStatus.CONFLICT, "Resource already exists"),
+    E003(HttpStatus.UNAUTHORIZED, "Authentication required"),
+    E004(HttpStatus.FORBIDDEN, "Access denied"),
+    E005(HttpStatus.BAD_REQUEST, "Validation failed"),
+    E006(HttpStatus.BAD_REQUEST, "Malformed request"),
+    E007(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred"),
+    E008(HttpStatus.METHOD_NOT_ALLOWED, "Request method not supported"),
+    E009(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Media type not supported");
+
+    private final HttpStatus httpStatus;
+    private final String message;
+
+    ErrorMessages(HttpStatus httpStatus, String message) {
+        this.httpStatus = httpStatus;
+        this.message = message;
+    }
+
+    /** Fills the placeholders of the message template. */
+    public String format(Object... args) {
+        return String.format(Locale.ROOT, message, args);
+    }
+
+    /** Looks up a constant by its name, returning empty for any other text. */
+    public static Optional<ErrorMessages> fromCode(String code) {
+        for (ErrorMessages value : values()) {
+            if (value.name().equals(code)) {
+                return Optional.of(value);
+            }
+        }
+        return Optional.empty();
+    }
+}

@@ -1,6 +1,12 @@
 spring:
   application:
     name: agentworks-api
+  jackson:
+    property-naming-strategy: LOWER_CAMEL_CASE
+    time-zone: UTC
+    datatype:
+      datetime:
+        write-dates-as-timestamps: false
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/agentworks}
     username: ${DB_USER:agentworks}
