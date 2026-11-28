@@ -1,0 +1,23 @@
+# local tooling, never commit
+.local/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# java
+target/
+*.class
+*.log
+.idea/
+*.iml
+.vscode/
+
+# node
+node_modules/
+dist/
+
+# os
+Thumbs.db
+.DS_Store
