@@ -46,7 +46,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 // Security filters are left out: this test covers what happens once a request reaches a controller.
-@WebMvcTest
+@WebMvcTest(controllers = {ControllerExceptionHandlerTest.FailingController.class,
+        ControllerExceptionHandlerTest.ValidatedController.class})
 @AutoConfigureMockMvc(addFilters = false)
 @Import({ControllerExceptionHandlerTest.FailingController.class,
         ControllerExceptionHandlerTest.ValidatedController.class})

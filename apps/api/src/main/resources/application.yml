@@ -34,6 +34,15 @@ spring:
           timeout: 5000
           writetimeout: 5000
 
+server:
+  servlet:
+    session:
+      # The session id travels only in a cookie that scripts cannot read.
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
+
 management:
   endpoints:
     web:
@@ -42,6 +51,8 @@ management:
         include: health
 
 springdoc:
+  # Each endpoint documents its own responses.
+  override-with-generic-response: false
   api-docs:
     path: /api/v3/api-docs
   swagger-ui:

@@ -12,7 +12,9 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Import;
 
-@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+// Only the fixture entity is scanned here, so the application's repositories are switched off.
+@DataJpaTest(properties = {"spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.data.jpa.repositories.enabled=false"})
 @Import({TestcontainersConfiguration.class, BaseEntityPersistenceTest.FixtureEntities.class})
 class BaseEntityPersistenceTest {
 

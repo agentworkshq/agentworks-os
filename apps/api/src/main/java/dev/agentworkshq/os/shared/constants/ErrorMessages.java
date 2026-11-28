@@ -19,7 +19,9 @@ public enum ErrorMessages {
     E006(HttpStatus.BAD_REQUEST, "Malformed request"),
     E007(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred"),
     E008(HttpStatus.METHOD_NOT_ALLOWED, "Request method not supported"),
-    E009(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Media type not supported");
+    E009(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Media type not supported"),
+    E010(HttpStatus.UNAUTHORIZED, "Invalid email or password"),
+    E011(HttpStatus.CONFLICT, "An account with this email already exists");
 
     private final HttpStatus httpStatus;
     private final String message;
