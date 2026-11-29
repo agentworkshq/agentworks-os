@@ -53,7 +53,7 @@ cp .env.example .env
 set -a && . ./.env && set +a
 ```
 
-If port 5432 is already in use, set `POSTGRES_PORT` to a free port and use the same port in `DB_URL`.
+If port 5432 is already in use, set `DB_HOST_PORT` to a free port and use the same port in `DB_URL`.
 
 ## Build and test
 

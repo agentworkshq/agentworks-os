@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: ${DB_USER:-agentworks}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-agentworks}
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
