@@ -1,6 +1,7 @@
 package dev.agentworkshq.os.core.service;
 
 import dev.agentworkshq.os.core.entity.OrgMember;
+import dev.agentworkshq.os.core.entity.User;
 import dev.agentworkshq.os.core.repository.OrgMemberRepository;
 import dev.agentworkshq.os.shared.constants.ErrorMessages;
 import dev.agentworkshq.os.shared.exception.UnauthorizedException;
@@ -35,6 +36,15 @@ class SessionCurrentUserContext implements CurrentUserContext {
         return orgMemberRepository.findByUserIdAndOrganizationId(user.userId(), user.orgId())
                 .map(OrgMember::getRole)
                 .orElseThrow(() -> new UnauthorizedException(ErrorMessages.E003));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isOrgMember(Long userId) {
+        return orgMemberRepository.findByUserIdAndOrganizationId(userId, principal().orgId())
+                .map(OrgMember::getUser)
+                .filter(User::isActive)
+                .isPresent();
     }
 
     private AuthenticatedUser principal() {

@@ -1,0 +1,49 @@
+package dev.agentworkshq.os.projects.service;
+
+import dev.agentworkshq.os.core.service.CurrentUserContext;
+import dev.agentworkshq.os.projects.entity.Product;
+import dev.agentworkshq.os.projects.entity.Team;
+import dev.agentworkshq.os.projects.repository.ProductRepository;
+import dev.agentworkshq.os.projects.repository.TeamRepository;
+import dev.agentworkshq.os.shared.constants.ErrorMessages;
+import dev.agentworkshq.os.shared.exception.ResourceNotFoundException;
+import org.springframework.stereotype.Component;
+
+/**
+ * Finds products and teams of the caller's organization. Anything else, including deleted rows, is
+ * reported as not found. The {@code ForUpdate} methods need a read-write transaction.
+ */
+@Component
+class ProjectLookup {
+
+    private final ProductRepository productRepository;
+    private final TeamRepository teamRepository;
+    private final CurrentUserContext currentUser;
+
+    ProjectLookup(ProductRepository productRepository, TeamRepository teamRepository,
+                  CurrentUserContext currentUser) {
+        this.productRepository = productRepository;
+        this.teamRepository = teamRepository;
+        this.currentUser = currentUser;
+    }
+
+    Product product(Long id) {
+        return productRepository.findByIdAndOrgId(id, currentUser.orgId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E012));
+    }
+
+    Product productForUpdate(Long id) {
+        return productRepository.lockByIdAndOrgId(id, currentUser.orgId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E012));
+    }
+
+    Team team(Long id) {
+        return teamRepository.findByIdAndProductOrgId(id, currentUser.orgId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E013));
+    }
+
+    Team teamForUpdate(Long id) {
+        return teamRepository.lockByIdAndOrgId(id, currentUser.orgId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E013));
+    }
+}

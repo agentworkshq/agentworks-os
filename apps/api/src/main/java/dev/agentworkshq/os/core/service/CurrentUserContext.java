@@ -13,4 +13,7 @@ public interface CurrentUserContext {
 
     /** Read from the database, so a changed role applies immediately. */
     Role role();
+
+    /** Whether the user is an active member of the caller's organization. */
+    boolean isOrgMember(Long userId);
 }

@@ -53,11 +53,11 @@ public class AuthService {
         Optional<OrgMember> membership = orgMemberRepository.findFirstByUserIdOrderByIdAsc(user.getId());
         Long orgId = membership.map(member -> member.getOrganization().getId()).orElse(null);
         if (!passwordMatches || !user.isActive() || membership.isEmpty()) {
-            activityLog.record(user.getId(), orgId, ActivityAction.LOGIN_FAILED, null);
+            activityLog.record(user.getId(), orgId, CoreActivityAction.LOGIN_FAILED, null);
             throw invalidCredentials();
         }
 
-        activityLog.record(user.getId(), orgId, ActivityAction.LOGIN_SUCCESS, null);
+        activityLog.record(user.getId(), orgId, CoreActivityAction.LOGIN_SUCCESS, null);
         return new Login(new AuthenticatedUser(user.getId(), orgId),
                 ProfileMapper.toMeResponse(membership.get()));
     }
@@ -72,7 +72,7 @@ public class AuthService {
 
     /** Records the logout. The session itself is ended by the web layer. */
     public void recordLogout() {
-        activityLog.log(ActivityAction.LOGOUT, null);
+        activityLog.log(CoreActivityAction.LOGOUT, null);
     }
 
     private static UnauthorizedException invalidCredentials() {

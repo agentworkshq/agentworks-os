@@ -51,7 +51,7 @@ class AuthApiTest {
 
     @BeforeEach
     void emptyDatabase() {
-        jdbc.execute("TRUNCATE activity_log, org_members, organizations, users RESTART IDENTITY");
+        jdbc.execute("TRUNCATE activity_log, org_members, organizations, users RESTART IDENTITY CASCADE");
     }
 
     @Test

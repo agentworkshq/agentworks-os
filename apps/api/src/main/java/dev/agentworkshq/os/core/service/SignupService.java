@@ -48,7 +48,7 @@ public class SignupService {
         member.setRole(Role.ADMIN);
         orgMemberRepository.save(member);
 
-        activityLog.record(user.getId(), organization.getId(), ActivityAction.SIGNUP, null);
+        activityLog.record(user.getId(), organization.getId(), CoreActivityAction.SIGNUP, null);
         return ProfileMapper.toMeResponse(member);
     }
 

@@ -21,7 +21,15 @@ public enum ErrorMessages {
     E008(HttpStatus.METHOD_NOT_ALLOWED, "Request method not supported"),
     E009(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Media type not supported"),
     E010(HttpStatus.UNAUTHORIZED, "Invalid email or password"),
-    E011(HttpStatus.CONFLICT, "An account with this email already exists");
+    E011(HttpStatus.CONFLICT, "An account with this email already exists"),
+    E012(HttpStatus.NOT_FOUND, "Product not found"),
+    E013(HttpStatus.NOT_FOUND, "Team not found"),
+    E014(HttpStatus.NOT_FOUND, "Organization member not found"),
+    E015(HttpStatus.NOT_FOUND, "Team member not found"),
+    E016(HttpStatus.CONFLICT, "Product still has teams. Delete its teams first"),
+    E017(HttpStatus.CONFLICT, "User is already a member of this team"),
+    E018(HttpStatus.BAD_REQUEST, "Page number is out of range"),
+    E019(HttpStatus.BAD_REQUEST, "Page size must be between 1 and 100");
 
     private final HttpStatus httpStatus;
     private final String message;

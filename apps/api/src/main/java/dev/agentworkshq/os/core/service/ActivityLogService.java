@@ -34,7 +34,7 @@ class ActivityLogService implements ActivityLogger {
         ActivityLog entry = new ActivityLog();
         entry.setUser(userRepository.getReferenceById(userId));
         entry.setOrgId(orgId);
-        entry.setAction(action);
+        entry.setAction(action.name());
         entry.setDetail(shorten(detail));
         activityLogRepository.save(entry);
     }

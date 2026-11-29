@@ -1,9 +1,13 @@
 package dev.agentworkshq.os.core.service;
 
-/** Everything that can appear in the activity log. Modules add their actions here. */
-public enum ActivityAction {
-    SIGNUP,
-    LOGIN_SUCCESS,
-    LOGIN_FAILED,
-    LOGOUT
+/**
+ * Something that can appear in the activity log. Part of the public interface of the core module.
+ *
+ * <p>A module registers its actions by declaring an enum that implements this interface. The name of
+ * the constant is what gets stored, so it must be unique across modules, at most 40 characters long
+ * and never renamed.
+ */
+public interface ActivityAction {
+
+    String name();
 }

@@ -1,0 +1,15 @@
+package dev.agentworkshq.os.projects.service;
+
+import dev.agentworkshq.os.core.service.ActivityAction;
+
+/** Actions of the projects module. */
+enum ProjectActivityAction implements ActivityAction {
+    PRODUCT_CREATED,
+    PRODUCT_UPDATED,
+    PRODUCT_DELETED,
+    TEAM_CREATED,
+    TEAM_UPDATED,
+    TEAM_DELETED,
+    TEAM_MEMBER_ADDED,
+    TEAM_MEMBER_REMOVED
+}
