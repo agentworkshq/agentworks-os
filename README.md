@@ -27,6 +27,8 @@ Mail sent by the API appears in Mailpit at http://localhost:8025.
 mvn -f apps/api spring-boot:run
 ```
 
+A `.env` file in the repository root is picked up automatically; see [Configuration](#configuration).
+
 The API listens on http://localhost:8080. Check it at http://localhost:8080/api/actuator/health.
 
 ### 3. Start the web app
@@ -45,13 +47,15 @@ Open http://localhost:5173. The home page shows the API status. Requests to `/ap
 
 The defaults work for local development without any setup. [.env.example](.env.example) lists every variable.
 
-Docker Compose reads a `.env` file in the repository root. The API does not: it reads environment
-variables, so set any overrides in the shell that starts it. To load the whole file in a POSIX shell:
+To override them, create a `.env` file in the repository root:
 
 ```sh
 cp .env.example .env
-set -a && . ./.env && set +a
 ```
+
+Docker Compose reads it, and so does the API when it is started from `apps/api`, as the command above
+does. Environment variables set in the shell take precedence over the file. Write plain `KEY=value`
+lines, without quotes or `export`.
 
 If port 5432 is already in use, set `DB_HOST_PORT` to a free port and use the same port in `DB_URL`.
 
