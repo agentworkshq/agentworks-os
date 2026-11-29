@@ -164,6 +164,26 @@ class ProjectsApiTest {
     }
 
     @Test
+    void teamMembersCarryNameAndEmailUntilThePersonLeaves() throws Exception {
+        long team = createTeam(admin, createProduct(admin, "Mobile App"), "Core", null);
+        long member = addUser("member@example.com", "MEMBER", 1);
+
+        addMember(admin, team, member).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.userName").value("Colleague"))
+                .andExpect(jsonPath("$.data.userEmail").value("member@example.com"));
+        read(admin, "/api/teams/1/members")
+                .andExpect(jsonPath("$.data[0].userName").value("Colleague"))
+                .andExpect(jsonPath("$.data[0].userEmail").value("member@example.com"));
+
+        jdbc.update("UPDATE users SET is_active = FALSE WHERE id = ?", member);
+
+        read(admin, "/api/teams/1/members").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].userId").value(member))
+                .andExpect(jsonPath("$.data[0].userName").value(nullValue()))
+                .andExpect(jsonPath("$.data[0].userEmail").value(nullValue()));
+    }
+
+    @Test
     void activityEntriesNameTheCallerAndOrganizationAndOnlyIdentifiers() throws Exception {
         long team = createTeam(admin, createProduct(admin, "Secret Plans"), "Hidden", null);
         addMember(admin, team, adminId).andExpect(status().isCreated());
@@ -430,6 +450,42 @@ class ProjectsApiTest {
     }
 
     @Test
+    void membersOfTheOwnOrganizationAreListedByNameForEveryRole() throws Exception {
+        addUser("member@example.com", "MEMBER", 1);
+        long gone = addUser("gone@example.com", "LEAD", 1);
+        jdbc.update("UPDATE users SET is_active = FALSE WHERE id = ?", gone);
+        signUp("other@example.com", "Other Org");
+
+        for (MockHttpSession caller : List.of(admin, logIn("member@example.com"))) {
+            ResultActions result = read(caller, "/api/members");
+
+            result.andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data[*].name").value(contains("Admin", "Colleague")))
+                    .andExpect(jsonPath("$.data[*].email")
+                            .value(contains("admin@example.com", "member@example.com")))
+                    .andExpect(jsonPath("$.data[*].role").value(contains("ADMIN", "MEMBER")))
+                    .andExpect(jsonPath("$.data[0].id").value(adminId))
+                    .andExpect(jsonPath("$.metadata.totalItems").value(2));
+            assertNothingInternal(result);
+        }
+    }
+
+    @Test
+    void memberListIsPagedAndNeedsALogin() throws Exception {
+        addUser("member@example.com", "MEMBER", 1);
+
+        read(admin, "/api/members?page=1&size=1").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[*].name").value(contains("Colleague")))
+                .andExpect(jsonPath("$.metadata.currentPage").value(1))
+                .andExpect(jsonPath("$.metadata.pageSize").value(1))
+                .andExpect(jsonPath("$.metadata.totalPages").value(2))
+                .andExpect(jsonPath("$.metadata.totalItems").value(2));
+        assertError(read(admin, "/api/members?size=101"), 400, "E019", "/api/members");
+        assertError(read(admin, "/api/members?page=-1"), 400, "E018", "/api/members");
+        assertError(mockMvc.perform(get("/api/members")), 401, "E003", "/api/members");
+    }
+
+    @Test
     void everythingNeedsALogin() throws Exception {
         assertError(mockMvc.perform(get("/api/products")), 401, "E003", "/api/products");
         assertError(mockMvc.perform(post("/api/products").with(csrf())
@@ -446,7 +502,8 @@ class ProjectsApiTest {
                 "/api/products/{id}", List.of("get:200", "put:200"),
                 "/api/products/{productId}/teams", List.of("get:200", "post:201"),
                 "/api/teams/{id}", List.of("get:200", "put:200"),
-                "/api/teams/{id}/members", List.of("get:200", "post:201"));
+                "/api/teams/{id}/members", List.of("get:200", "post:201"),
+                "/api/members", List.of("get:200"));
         for (var path : successes.entrySet()) {
             for (String operation : path.getValue()) {
                 String[] parts = operation.split(":");

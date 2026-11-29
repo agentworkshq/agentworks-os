@@ -13,7 +13,8 @@ final class ProjectApiExamples {
             + "\"createdOn\": " + TIME + ", \"updatedOn\": " + TIME + "}";
     private static final String TEAM = "{\"id\": 1, \"productId\": 1, \"name\": \"Mobile Core\", "
             + "\"description\": null, \"leadUserId\": 2, \"createdOn\": " + TIME + ", \"updatedOn\": " + TIME + "}";
-    private static final String MEMBER = "{\"id\": 1, \"teamId\": 1, \"userId\": 3, \"role\": \"MEMBER\", "
+    private static final String MEMBER = "{\"id\": 1, \"teamId\": 1, \"userId\": 3, \"userName\": \"Jane Doe\", "
+            + "\"userEmail\": \"jane@example.com\", \"role\": \"MEMBER\", "
             + "\"createdOn\": " + TIME + "}";
 
     static final String PRODUCT_LIST =

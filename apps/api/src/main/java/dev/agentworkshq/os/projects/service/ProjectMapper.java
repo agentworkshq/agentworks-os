@@ -1,5 +1,6 @@
 package dev.agentworkshq.os.projects.service;
 
+import dev.agentworkshq.os.core.service.MemberDirectory;
 import dev.agentworkshq.os.projects.dto.ProductResponse;
 import dev.agentworkshq.os.projects.dto.TeamMemberResponse;
 import dev.agentworkshq.os.projects.dto.TeamResponse;
@@ -23,8 +24,10 @@ final class ProjectMapper {
                 team.getLeadUserId(), team.getCreatedOn(), team.getUpdatedOn());
     }
 
-    static TeamMemberResponse toResponse(TeamMember member) {
+    /** The contact is {@code null} for someone who has left the organization. */
+    static TeamMemberResponse toResponse(TeamMember member, MemberDirectory.Contact contact) {
         return new TeamMemberResponse(member.getId(), member.getTeam().getId(), member.getUserId(),
+                contact == null ? null : contact.name(), contact == null ? null : contact.email(),
                 member.getRole(), member.getCreatedOn());
     }
 

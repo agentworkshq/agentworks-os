@@ -6,7 +6,8 @@ import { SignupPage } from './pages/SignupPage'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { PublicOnlyRoute } from './routes/PublicOnlyRoute'
 
-export const coreRoutes: RouteObject[] = [
+/** The routes of the app. Pages of other modules are shown inside the workspace layout. */
+export const coreRoutes = (workspacePages: RouteObject[]): RouteObject[] => [
   {
     element: <PublicOnlyRoute />,
     children: [
@@ -19,7 +20,10 @@ export const coreRoutes: RouteObject[] = [
     children: [
       {
         element: <CoreLayout />,
-        children: [{ path: '/dashboard', element: <DashboardPage />, handle: { title: 'Dashboard' } }],
+        children: [
+          { path: '/dashboard', element: <DashboardPage />, handle: { title: 'Dashboard' } },
+          ...workspacePages,
+        ],
       },
     ],
   },

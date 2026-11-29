@@ -2,6 +2,7 @@ import { CircleAlert, Eye, EyeOff } from 'lucide-react'
 import { type ComponentProps, useId, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 
 type FormFieldProps = Omit<ComponentProps<typeof Input>, 'id' | 'value' | 'onChange'> & {
@@ -13,6 +14,8 @@ type FormFieldProps = Omit<ComponentProps<typeof Input>, 'id' | 'value' | 'onCha
   error?: string
   /** Marks the field as wrong when the message is shown elsewhere. */
   invalid?: boolean
+  /** Renders a text area. */
+  multiline?: boolean
 }
 
 /** A labelled input. A password input gets a button that shows or hides the text. */
@@ -23,6 +26,7 @@ export function FormField({
   hint,
   error,
   invalid,
+  multiline,
   type = 'text',
   className,
   ...inputProps
@@ -55,17 +59,29 @@ export function FormField({
         )}
       </div>
       <div className="relative">
-        <Input
-          {...inputProps}
-          id={id}
-          type={isPassword && revealed ? 'text' : type}
-          value={value}
-          onChange={(event) => onValueChange(event.target.value)}
-          aria-invalid={hasError || invalid || undefined}
-          aria-describedby={describedBy}
-          className={cn(isPassword && 'pr-10', hasError && (isPassword ? 'pr-16' : 'pr-10'), className)}
-        />
-        <div className="absolute inset-y-0 right-2 flex items-center gap-1">
+        {multiline ? (
+          <Textarea
+            {...(inputProps as ComponentProps<typeof Textarea>)}
+            id={id}
+            value={value}
+            onChange={(event) => onValueChange(event.target.value)}
+            aria-invalid={hasError || invalid || undefined}
+            aria-describedby={describedBy}
+            className={cn('max-h-48 min-h-24', hasError && 'pr-10', className)}
+          />
+        ) : (
+          <Input
+            {...inputProps}
+            id={id}
+            type={isPassword && revealed ? 'text' : type}
+            value={value}
+            onChange={(event) => onValueChange(event.target.value)}
+            aria-invalid={hasError || invalid || undefined}
+            aria-describedby={describedBy}
+            className={cn(isPassword && 'pr-10', hasError && (isPassword ? 'pr-16' : 'pr-10'), className)}
+          />
+        )}
+        <div className={cn('absolute right-2 flex items-center gap-1', multiline ? 'top-3' : 'inset-y-0')}>
           {hasError && <CircleAlert aria-hidden className="pointer-events-none mr-1 size-4 text-destructive" />}
           {isPassword && (
             <button

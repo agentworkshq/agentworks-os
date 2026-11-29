@@ -7,7 +7,7 @@ import { useCurrentUser, useLogout } from './auth'
 
 const navItems: NavItem[] = [
   { label: 'Dashboard', icon: LayoutPanelLeft, to: '/dashboard' },
-  { label: 'Products', icon: Shapes },
+  { label: 'Products', icon: Shapes, to: '/products' },
   { label: 'Members', icon: Users },
   { label: 'Activity', icon: Activity },
 ]

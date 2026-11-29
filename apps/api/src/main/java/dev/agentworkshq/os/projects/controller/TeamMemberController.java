@@ -5,6 +5,7 @@ import dev.agentworkshq.os.projects.dto.TeamMemberResponse;
 import dev.agentworkshq.os.projects.service.TeamMemberService;
 import dev.agentworkshq.os.shared.dto.ApiResponse;
 import dev.agentworkshq.os.shared.dto.PageMetadata;
+import dev.agentworkshq.os.shared.paging.Paging;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;

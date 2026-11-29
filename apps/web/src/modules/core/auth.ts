@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { ApiException } from '@/lib/api'
 import { type CurrentUser, fetchCurrentUser, logIn, logOut, signUp, type SignupInput } from './api'
 
-const currentUserKey = ['auth', 'me'] as const
+export const currentUserKey = ['auth', 'me'] as const
 
 /** The data is null when nobody is logged in. */
 export function useCurrentUser() {

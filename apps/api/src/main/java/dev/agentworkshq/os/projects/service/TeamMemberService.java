@@ -2,6 +2,7 @@ package dev.agentworkshq.os.projects.service;
 
 import dev.agentworkshq.os.core.service.ActivityLogger;
 import dev.agentworkshq.os.core.service.CurrentUserContext;
+import dev.agentworkshq.os.core.service.MemberDirectory;
 import dev.agentworkshq.os.projects.dto.TeamMemberRequest;
 import dev.agentworkshq.os.projects.dto.TeamMemberResponse;
 import dev.agentworkshq.os.projects.entity.Team;
@@ -11,6 +12,8 @@ import dev.agentworkshq.os.projects.repository.TeamMemberRepository;
 import dev.agentworkshq.os.shared.constants.ErrorMessages;
 import dev.agentworkshq.os.shared.exception.ResourceAlreadyExistException;
 import dev.agentworkshq.os.shared.exception.ResourceNotFoundException;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -26,21 +29,27 @@ public class TeamMemberService {
     private final ProjectAccess access;
     private final CurrentUserContext currentUser;
     private final ActivityLogger activityLogger;
+    private final MemberDirectory memberDirectory;
 
     TeamMemberService(TeamMemberRepository teamMemberRepository, ProjectLookup lookup, ProjectAccess access,
-                      CurrentUserContext currentUser, ActivityLogger activityLogger) {
+                      CurrentUserContext currentUser, ActivityLogger activityLogger,
+                      MemberDirectory memberDirectory) {
         this.teamMemberRepository = teamMemberRepository;
         this.lookup = lookup;
         this.access = access;
         this.currentUser = currentUser;
         this.activityLogger = activityLogger;
+        this.memberDirectory = memberDirectory;
     }
 
     @Transactional(readOnly = true)
     public Page<TeamMemberResponse> list(Long teamId, Pageable pageable) {
         Team team = lookup.team(teamId);
-        return teamMemberRepository.findByTeamIdAndTeamProductOrgId(team.getId(), currentUser.orgId(), pageable)
-                .map(ProjectMapper::toResponse);
+        Page<TeamMember> members = teamMemberRepository.findByTeamIdAndTeamProductOrgId(
+                team.getId(), currentUser.orgId(), pageable);
+        Map<Long, MemberDirectory.Contact> contacts =
+                memberDirectory.contacts(members.map(TeamMember::getUserId).getContent());
+        return members.map(member -> ProjectMapper.toResponse(member, contacts.get(member.getUserId())));
     }
 
     /** Adding someone who was removed earlier brings the old membership back. */
@@ -62,7 +71,8 @@ public class TeamMemberService {
         teamMemberRepository.saveAndFlush(member);
 
         log(ProjectActivityAction.TEAM_MEMBER_ADDED, team, request.userId());
-        return ProjectMapper.toResponse(member);
+        return ProjectMapper.toResponse(member,
+                memberDirectory.contacts(List.of(request.userId())).get(request.userId()));
     }
 
     @Transactional
