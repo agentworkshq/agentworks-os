@@ -32,4 +32,14 @@ public interface OrgMemberRepository extends JpaRepository<OrgMember, Long> {
             select m from OrgMember m join fetch m.user u
             where m.organization.id = :orgId and u.id in :userIds and u.active = true""")
     List<OrgMember> findActiveByUserIds(@Param("orgId") Long orgId, @Param("userIds") Collection<Long> userIds);
+
+    /** Whether the address belongs to someone who is currently a member of the organization. */
+    @Query("""
+            select count(m) > 0 from OrgMember m join m.user u
+            where m.organization.id = :orgId and u.email = :email and m.active = true""")
+    boolean isActiveMember(@Param("orgId") Long orgId, @Param("email") String email);
+
+    // Native on purpose: a removed membership still occupies its place in the unique constraint.
+    @Query(value = "SELECT * FROM ORG_MEMBERS WHERE ORG_ID = :orgId AND USER_ID = :userId", nativeQuery = true)
+    Optional<OrgMember> findIncludingRemoved(@Param("orgId") Long orgId, @Param("userId") Long userId);
 }

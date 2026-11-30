@@ -39,7 +39,7 @@ public class SignupService {
     /** Creates the user, their organization and the administrator membership, all or nothing. */
     @Transactional
     public MeResponse signUp(SignupRequest request) {
-        User user = createUser(request);
+        User user = createUser(request.name(), request.email(), request.password());
         Organization organization = createOrganization(request.orgName().strip(), user);
 
         OrgMember member = new OrgMember();
@@ -52,15 +52,16 @@ public class SignupService {
         return ProfileMapper.toMeResponse(member);
     }
 
-    private User createUser(SignupRequest request) {
-        String email = EmailAddresses.normalize(request.email());
+    /** Creates an account. Also used when an invite is accepted by someone who has none. */
+    User createUser(String name, String address, String password) {
+        String email = EmailAddresses.normalize(address);
         if (userRepository.isEmailTaken(email)) {
             throw new ResourceAlreadyExistException(ErrorMessages.E011);
         }
         User user = new User();
-        user.setName(request.name().strip());
+        user.setName(name.strip());
         user.setEmail(email);
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
+        user.setPasswordHash(passwordEncoder.encode(password));
         try {
             return userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {

@@ -29,7 +29,16 @@ public enum ErrorMessages {
     E016(HttpStatus.CONFLICT, "Product still has teams. Delete its teams first"),
     E017(HttpStatus.CONFLICT, "User is already a member of this team"),
     E018(HttpStatus.BAD_REQUEST, "Page number is out of range"),
-    E019(HttpStatus.BAD_REQUEST, "Page size must be between 1 and 100");
+    E019(HttpStatus.BAD_REQUEST, "Page size must be between 1 and 100"),
+    E020(HttpStatus.CONFLICT, "This person is already a member of the organization"),
+    E021(HttpStatus.CONFLICT, "There is already a pending invite for this email"),
+    E022(HttpStatus.NOT_FOUND, "Invite is invalid or no longer available"),
+    E023(HttpStatus.NOT_FOUND, "Invite not found"),
+    E024(HttpStatus.CONFLICT, "Only pending or expired invites can be sent again"),
+    E025(HttpStatus.CONFLICT, "Only pending invites can be revoked"),
+    E026(HttpStatus.FORBIDDEN, "Log in with the invited email address to accept this invite"),
+    E027(HttpStatus.BAD_REQUEST, "Name and password are required to create an account"),
+    E028(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Try again later");
 
     private final HttpStatus httpStatus;
     private final String message;

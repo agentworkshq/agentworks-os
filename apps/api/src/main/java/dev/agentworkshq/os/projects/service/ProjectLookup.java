@@ -12,9 +12,10 @@ import org.springframework.stereotype.Component;
 /**
  * Finds products and teams of the caller's organization. Anything else, including deleted rows, is
  * reported as not found. The {@code ForUpdate} methods need a read-write transaction.
+ * {@link TeamLookup} is the exception: its callers name the organization themselves.
  */
 @Component
-class ProjectLookup {
+class ProjectLookup implements TeamLookup {
 
     private final ProductRepository productRepository;
     private final TeamRepository teamRepository;
@@ -25,6 +26,11 @@ class ProjectLookup {
         this.productRepository = productRepository;
         this.teamRepository = teamRepository;
         this.currentUser = currentUser;
+    }
+
+    @Override
+    public boolean existsInOrg(Long teamId, Long orgId) {
+        return teamRepository.findByIdAndProductOrgId(teamId, orgId).isPresent();
     }
 
     Product product(Long id) {

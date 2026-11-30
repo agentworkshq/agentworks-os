@@ -16,8 +16,8 @@ import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 
 /**
- * Session based security for a single page application. Signup, login, the health check and the API
- * documentation are public, everything else requires a login.
+ * Session based security for a single page application. Signup, login, looking up and accepting an
+ * invite, the health check and the API documentation are public, everything else requires a login.
  */
 @Configuration(proxyBeanMethods = false)
 public class SecurityConfig {
@@ -37,7 +37,9 @@ public class SecurityConfig {
                                             CsrfTokenRepository csrfTokenRepository) {
         return http
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login",
+                                "/api/invites/accept").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/invites/info").permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_READ_PATHS).permitAll()
                         .anyRequest().authenticated())
                 // The web app reads the XSRF-TOKEN cookie and sends it back in the X-XSRF-TOKEN header.

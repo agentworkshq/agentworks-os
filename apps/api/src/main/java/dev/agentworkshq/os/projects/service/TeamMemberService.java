@@ -9,6 +9,7 @@ import dev.agentworkshq.os.projects.entity.Team;
 import dev.agentworkshq.os.projects.entity.TeamMember;
 import dev.agentworkshq.os.projects.entity.TeamRole;
 import dev.agentworkshq.os.projects.repository.TeamMemberRepository;
+import dev.agentworkshq.os.projects.repository.TeamRepository;
 import dev.agentworkshq.os.shared.constants.ErrorMessages;
 import dev.agentworkshq.os.shared.exception.ResourceAlreadyExistException;
 import dev.agentworkshq.os.shared.exception.ResourceNotFoundException;
@@ -16,25 +17,30 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class TeamMemberService {
 
     private final TeamMemberRepository teamMemberRepository;
+    private final TeamRepository teamRepository;
     private final ProjectLookup lookup;
     private final ProjectAccess access;
     private final CurrentUserContext currentUser;
     private final ActivityLogger activityLogger;
     private final MemberDirectory memberDirectory;
 
-    TeamMemberService(TeamMemberRepository teamMemberRepository, ProjectLookup lookup, ProjectAccess access,
-                      CurrentUserContext currentUser, ActivityLogger activityLogger,
-                      MemberDirectory memberDirectory) {
+    TeamMemberService(TeamMemberRepository teamMemberRepository, TeamRepository teamRepository,
+                      ProjectLookup lookup, ProjectAccess access, CurrentUserContext currentUser,
+                      ActivityLogger activityLogger, MemberDirectory memberDirectory) {
         this.teamMemberRepository = teamMemberRepository;
+        this.teamRepository = teamRepository;
         this.lookup = lookup;
         this.access = access;
         this.currentUser = currentUser;
@@ -73,6 +79,28 @@ public class TeamMemberService {
         log(ProjectActivityAction.TEAM_MEMBER_ADDED, team, request.userId());
         return ProjectMapper.toResponse(member,
                 memberDirectory.contacts(List.of(request.userId())).get(request.userId()));
+    }
+
+    /**
+     * Puts someone who joined through an invite on the invited team, in a transaction of its own.
+     * Nobody needs to be logged in: the invite is the permission. Nothing happens if the team has
+     * been deleted in the meantime or the person is on it already.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    void addInvited(Long orgId, Long teamId, Long userId) {
+        Optional<Team> team = teamRepository.lockByIdAndOrgId(teamId, orgId);
+        if (team.isEmpty()) {
+            log.warn("Team {} no longer exists, so user {} was not added to it", teamId, userId);
+            return;
+        }
+        Optional<TeamMember> earlier = teamMemberRepository.findIncludingRemoved(teamId, userId, orgId);
+        if (earlier.filter(member -> !member.isDeleted()).isPresent()) {
+            return;
+        }
+        TeamMember member = earlier.orElseGet(() -> newMember(team.get(), userId));
+        member.setDeleted(false);
+        member.setRole(TeamRole.MEMBER);
+        teamMemberRepository.save(member);
     }
 
     @Transactional
