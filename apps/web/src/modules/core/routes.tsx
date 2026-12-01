@@ -1,7 +1,9 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { CoreLayout } from './CoreLayout'
+import { AcceptInvitePage } from './pages/AcceptInvitePage'
 import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
+import { MembersPage } from './pages/MembersPage'
 import { SignupPage } from './pages/SignupPage'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { PublicOnlyRoute } from './routes/PublicOnlyRoute'
@@ -15,6 +17,8 @@ export const coreRoutes = (workspacePages: RouteObject[]): RouteObject[] => [
       { path: '/signup', element: <SignupPage /> },
     ],
   },
+  // Open to everyone: the page itself decides what a visitor can do with the link.
+  { path: '/invite/accept', element: <AcceptInvitePage /> },
   {
     element: <ProtectedRoute />,
     children: [
@@ -22,6 +26,7 @@ export const coreRoutes = (workspacePages: RouteObject[]): RouteObject[] => [
         element: <CoreLayout />,
         children: [
           { path: '/dashboard', element: <DashboardPage />, handle: { title: 'Dashboard' } },
+          { path: '/members', element: <MembersPage />, handle: { title: 'Members' } },
           ...workspacePages,
         ],
       },

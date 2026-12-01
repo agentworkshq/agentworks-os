@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 type StatusBadgeProps = {
-  tone?: 'neutral' | 'active'
+  tone?: 'neutral' | 'active' | 'success' | 'danger'
   dot?: boolean
   children: ReactNode
 }
@@ -10,6 +10,8 @@ type StatusBadgeProps = {
 const tones = {
   neutral: 'bg-highlight text-muted-foreground',
   active: 'bg-primary-soft text-primary-soft-foreground',
+  success: 'bg-success-surface text-success-surface-foreground',
+  danger: 'bg-destructive-surface text-destructive-surface-foreground',
 }
 
 export function StatusBadge({ tone = 'neutral', dot, children }: StatusBadgeProps) {

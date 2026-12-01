@@ -100,6 +100,8 @@
   --color-destructive: var(--destructive);
   --color-destructive-surface: var(--destructive-surface);
   --color-destructive-surface-foreground: var(--destructive-surface-foreground);
+  --color-success-surface: var(--success-surface);
+  --color-success-surface-foreground: var(--success-surface-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -140,6 +142,8 @@
   --destructive: #ef4444;
   --destructive-surface: #ffdad6;
   --destructive-surface-foreground: #93000a;
+  --success-surface: #dcfce7;
+  --success-surface-foreground: #166534;
   --border: #e2e8f0;
   --input: #e2e8f0;
   --ring: var(--primary);

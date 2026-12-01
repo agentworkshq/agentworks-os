@@ -12,6 +12,7 @@ const keys = {
   teamPage: (productId: number, page: number) => ['projects', 'teams', productId, page] as const,
   teamMembers: (teamId: number) => ['projects', 'teamMembers', teamId] as const,
   orgMembers: ['projects', 'orgMembers'] as const,
+  teamOptions: ['projects', 'teamOptions'] as const,
 }
 
 export const isNotFound = (error: unknown) => error instanceof ApiException && error.httpStatus === 404
@@ -53,6 +54,15 @@ export function useOrgMembers() {
   })
 }
 
+/** Every team of the organization, grouped by product. */
+export function useTeamOptions() {
+  return useQuery({
+    queryKey: keys.teamOptions,
+    queryFn: ({ signal }) => api.fetchTeamOptions(signal),
+    staleTime: 5 * 60_000,
+  })
+}
+
 type ChangeOptions<Input, Result> = {
   change: (input: Input) => Promise<Result>
   /** The cached data that is out of date afterwards. */
@@ -84,7 +94,7 @@ export function useSaveProduct(id: number | undefined) {
   return useChange({
     change: (input: api.ProductInput) =>
       id === undefined ? api.createProduct(input) : api.updateProduct(id, input),
-    stale: [keys.products],
+    stale: [keys.products, keys.teamOptions],
     success: id === undefined ? 'Product created' : 'Product updated',
     fields: ['name', 'description'],
   })
@@ -94,7 +104,7 @@ export function useDeleteProduct() {
   return useChange({
     change: api.deleteProduct,
     // The deleted product itself is not reloaded: its page is being left.
-    stale: [keys.productLists],
+    stale: [keys.productLists, keys.teamOptions],
     success: 'Product deleted',
   })
 }
@@ -103,7 +113,7 @@ export function useSaveTeam(productId: number, id: number | undefined) {
   return useChange({
     change: (input: api.TeamInput) =>
       id === undefined ? api.createTeam(productId, input) : api.updateTeam(id, input),
-    stale: [keys.teams(productId)],
+    stale: [keys.teams(productId), keys.teamOptions],
     success: id === undefined ? 'Team created' : 'Team updated',
     fields: ['name', 'description'],
   })
@@ -112,7 +122,7 @@ export function useSaveTeam(productId: number, id: number | undefined) {
 export function useDeleteTeam(productId: number) {
   return useChange({
     change: api.deleteTeam,
-    stale: [keys.teams(productId)],
+    stale: [keys.teams(productId), keys.teamOptions],
     success: 'Team deleted',
   })
 }

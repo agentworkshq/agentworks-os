@@ -1,11 +1,13 @@
-import { apiRequest } from '@/lib/api'
+import { apiRequest, fetchPage } from '@/lib/api'
+import type { Page } from '@/lib/types'
 
 export type Role = 'ADMIN' | 'LEAD' | 'MEMBER'
 
 export type CurrentUser = {
   user: { id: number; name: string; email: string }
-  organization: { id: number; name: string; slug: string }
-  role: Role
+  /** Null, like the role, for someone who belongs to no organization. */
+  organization: { id: number; name: string; slug: string } | null
+  role: Role | null
 }
 
 export type LoginInput = {
@@ -33,4 +35,30 @@ export async function signUp(input: SignupInput) {
 
 export async function logOut() {
   await apiRequest<void>('/api/auth/logout', { method: 'POST' })
+}
+
+export type Member = {
+  userId: number
+  name: string
+  email: string
+  role: Role
+  active: boolean
+}
+
+/** The user id may arrive as `id`, and a list that only holds active members may leave out the flag. */
+type MemberPayload = Omit<Member, 'userId' | 'active'> &
+  Partial<Pick<Member, 'userId' | 'active'>> & { id?: number }
+
+export async function fetchMembers(page: number, size: number, signal?: AbortSignal): Promise<Page<Member>> {
+  const { items, metadata } = await fetchPage<MemberPayload>('/api/members', page, size, signal)
+  return {
+    items: items.map(({ id, userId, name, email, role, active = true }) => ({
+      userId: (userId ?? id)!,
+      name,
+      email,
+      role,
+      active,
+    })),
+    metadata,
+  }
 }

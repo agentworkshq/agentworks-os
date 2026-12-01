@@ -1,13 +1,34 @@
-import { ArrowRight, Layers, Plus, UserPlus } from 'lucide-react'
+import { ArrowRight, Layers, LogOut, Mail, Plus, UserPlus } from 'lucide-react'
+import { Link } from 'react-router'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
-import { useCurrentUser } from '../auth'
+import { useCurrentUser, useLogout } from '../auth'
 
 export function DashboardPage() {
   const { data } = useCurrentUser()
+  const logout = useLogout()
   if (!data) return null
+
+  if (!data.organization) {
+    return (
+      <div className="space-y-page-md">
+        <PageHeader title="Dashboard" />
+        <EmptyState
+          icon={Mail}
+          title="You are not part of an organization yet."
+          description="Open your invite link to join one."
+          note={logout.isError ? 'You could not be logged out. Please try again.' : undefined}
+        >
+          <Button size="lg" variant="outline" disabled={logout.isPending} onClick={() => logout.mutate()}>
+            <LogOut aria-hidden />
+            Log out
+          </Button>
+        </EmptyState>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-page-md">
@@ -23,17 +44,21 @@ export function DashboardPage() {
         icon={Layers}
         title="Create your first product"
         description="Get started by defining a product. You'll be able to organize teams and track their work in one place."
-        note="Creating products and inviting members is not available yet."
+        note="Creating products from here is not available yet."
       >
         <Button size="lg" disabled>
           <Plus aria-hidden />
           Create product
           <ArrowRight aria-hidden />
         </Button>
-        <Button size="lg" variant="secondary" disabled>
-          <UserPlus aria-hidden />
-          Invite team members
-        </Button>
+        {data.role === 'ADMIN' && (
+          <Button asChild size="lg" variant="secondary">
+            <Link to="/members">
+              <UserPlus aria-hidden />
+              Invite team members
+            </Link>
+          </Button>
+        )}
       </EmptyState>
     </div>
   )

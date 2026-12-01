@@ -12,13 +12,19 @@ export type PageMetadata = {
   totalItems: number
 }
 
+/** One page of a list. */
+export type Page<T> = {
+  items: T[]
+  metadata: PageMetadata
+}
+
 /** The envelope of every API response that has a body. */
-export type ApiResponse<T> = {
+export type ApiResponse<T, M = PageMetadata> = {
   status: string
   message: string
   errorCode?: string
   data: T
-  metadata?: PageMetadata
+  metadata?: M
   errors?: ApiError[]
   path?: string
   /** ISO-8601 instant in UTC. */

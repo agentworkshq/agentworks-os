@@ -1,38 +1,39 @@
 import { Activity, LayoutPanelLeft, Shapes, Users } from 'lucide-react'
-import { useMatches } from 'react-router'
+import { Navigate, useLocation, useMatches } from 'react-router'
 import { AppLayout } from '@/components/AppLayout'
 import type { NavItem } from '@/components/Sidebar'
-import type { Role } from './api'
 import { useCurrentUser, useLogout } from './auth'
+import { roleLabels } from './roles'
 
 const navItems: NavItem[] = [
   { label: 'Dashboard', icon: LayoutPanelLeft, to: '/dashboard' },
   { label: 'Products', icon: Shapes, to: '/products' },
-  { label: 'Members', icon: Users },
+  { label: 'Members', icon: Users, to: '/members' },
   { label: 'Activity', icon: Activity },
 ]
 
-const roleLabels: Record<Role, string> = {
-  ADMIN: 'Admin',
-  LEAD: 'Lead',
-  MEMBER: 'Member',
-}
+const disabledNavItems: NavItem[] = navItems.map(({ label, icon }) => ({ label, icon }))
 
 export function CoreLayout() {
   const { data } = useCurrentUser()
   const logout = useLogout()
+  const { pathname } = useLocation()
   const title = useMatches()
     .map((match) => (match.handle as { title?: string } | undefined)?.title)
     .findLast(Boolean)
 
   // The surrounding route guard only renders this layout for a logged-in user.
   if (!data) return null
+  // Without an organization there is nothing to show anywhere but on the dashboard.
+  if (!data.organization && pathname !== '/dashboard') return <Navigate to="/dashboard" replace />
+
+  const role = data.role ? roleLabels[data.role] : 'No organization'
 
   return (
     <AppLayout
       title={title}
-      navItems={navItems}
-      user={{ name: data.user.name, email: data.user.email, role: roleLabels[data.role] }}
+      navItems={data.organization ? navItems : disabledNavItems}
+      user={{ name: data.user.name, email: data.user.email, role }}
       onLogout={() => logout.mutate()}
       isLoggingOut={logout.isPending}
       error={logout.isError ? 'You could not be logged out. Please try again.' : undefined}

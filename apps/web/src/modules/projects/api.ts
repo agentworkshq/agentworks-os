@@ -1,6 +1,8 @@
-import { apiRequest } from '@/lib/api'
-import type { PageMetadata } from '@/lib/types'
-import type { Role } from '@/modules/core/api'
+import { apiRequest, fetchPage } from '@/lib/api'
+import type { Page } from '@/lib/types'
+import { fetchMembers, type Role } from '@/modules/core/api'
+
+export type { Page }
 
 /** The largest page the API serves. */
 const MAX_PAGE_SIZE = 100
@@ -45,11 +47,6 @@ export type OrgMember = {
   role: Role
 }
 
-export type Page<T> = {
-  items: T[]
-  metadata: PageMetadata
-}
-
 export type ProductInput = {
   name: string
   description: string
@@ -57,14 +54,6 @@ export type ProductInput = {
 
 export type TeamInput = ProductInput & {
   leadUserId: number | null
-}
-
-async function fetchPage<T>(path: string, page: number, size: number, signal?: AbortSignal): Promise<Page<T>> {
-  const { data, metadata } = await apiRequest<T[]>(`${path}?page=${page}&size=${size}`, { signal })
-  return {
-    items: data,
-    metadata: metadata ?? { currentPage: page, pageSize: size, totalPages: 1, totalItems: data.length },
-  }
 }
 
 export const fetchProducts = (page: number, signal?: AbortSignal) =>
@@ -118,5 +107,26 @@ export const removeTeamMember = async (teamId: number, userId: number) => {
 }
 
 /** The first page of the organization's members, which is all that the selects offer. */
-export const fetchOrgMembers = (signal?: AbortSignal) =>
-  fetchPage<OrgMember>('/api/members', 0, MAX_PAGE_SIZE, signal)
+export async function fetchOrgMembers(signal?: AbortSignal): Promise<Page<OrgMember>> {
+  const { items, metadata } = await fetchMembers(0, MAX_PAGE_SIZE, signal)
+  return { items: items.map(({ userId, name, email, role }) => ({ id: userId, name, email, role })), metadata }
+}
+
+/** The teams of one product, for a select that offers every team of the organization. */
+export type TeamOptionGroup = {
+  productId: number
+  productName: string
+  teams: Team[]
+}
+
+/** The first page of products and of each product's teams. Products without teams are left out. */
+export async function fetchTeamOptions(signal?: AbortSignal): Promise<TeamOptionGroup[]> {
+  const products = await fetchPage<Product>('/api/products', 0, MAX_PAGE_SIZE, signal)
+  const groups = await Promise.all(
+    products.items.map(async (product) => {
+      const teams = await fetchPage<Team>(`/api/products/${product.id}/teams`, 0, MAX_PAGE_SIZE, signal)
+      return { productId: product.id, productName: product.name, teams: teams.items }
+    }),
+  )
+  return groups.filter((group) => group.teams.length > 0)
+}

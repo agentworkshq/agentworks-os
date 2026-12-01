@@ -1,12 +1,8 @@
 import type { OrgMember, Page } from './api'
 
-export const FORMER_MEMBER = 'Former member'
+export { roleLabels } from '@/modules/core/roles'
 
-export const roleLabels = {
-  ADMIN: 'Admin',
-  LEAD: 'Lead',
-  MEMBER: 'Member',
-} as const
+export const FORMER_MEMBER = 'Former member'
 
 /** The name of a user, given the first page of the organization's members. */
 export function memberName(userId: number, members: Page<OrgMember>) {
