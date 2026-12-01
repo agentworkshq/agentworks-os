@@ -19,6 +19,8 @@ public interface TeamRepository extends JpaRepository<Team, Long> {
 
     boolean existsByProductIdAndProductOrgId(Long productId, Long orgId);
 
+    long countByProductOrgId(Long orgId);
+
     /** Holds the row until the transaction ends, so that changes to one team happen one at a time. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""

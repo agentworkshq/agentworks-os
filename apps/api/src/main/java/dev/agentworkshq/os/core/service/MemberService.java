@@ -2,7 +2,9 @@ package dev.agentworkshq.os.core.service;
 
 import dev.agentworkshq.os.core.dto.MemberResponse;
 import dev.agentworkshq.os.core.entity.User;
+import dev.agentworkshq.os.core.repository.InviteRepository;
 import dev.agentworkshq.os.core.repository.OrgMemberRepository;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -12,23 +14,23 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class MemberService implements MemberDirectory {
+public class MemberService implements MemberDirectory, OrgStats {
 
     private final OrgMemberRepository orgMemberRepository;
+    private final InviteRepository inviteRepository;
     private final CurrentUserContext currentUser;
 
-    MemberService(OrgMemberRepository orgMemberRepository, CurrentUserContext currentUser) {
+    MemberService(OrgMemberRepository orgMemberRepository, InviteRepository inviteRepository,
+                  CurrentUserContext currentUser) {
         this.orgMemberRepository = orgMemberRepository;
+        this.inviteRepository = inviteRepository;
         this.currentUser = currentUser;
     }
 
-    /** The active members of the caller's organization, ordered by name. */
+    /** Everyone of the caller's organization, ordered by name. Inactive members are marked as such. */
     @Transactional(readOnly = true)
     public Page<MemberResponse> list(Pageable pageable) {
-        return orgMemberRepository.findActive(currentUser.orgId(), pageable).map(member -> {
-            User user = member.getUser();
-            return new MemberResponse(user.getId(), user.getName(), user.getEmail(), member.getRole());
-        });
+        return orgMemberRepository.findAllInOrg(currentUser.orgId(), pageable).map(MemberMapper::toResponse);
     }
 
     @Override
@@ -40,5 +42,17 @@ public class MemberService implements MemberDirectory {
         return orgMemberRepository.findActiveByUserIds(currentUser.orgId(), userIds).stream()
                 .map(member -> member.getUser())
                 .collect(Collectors.toMap(User::getId, user -> new Contact(user.getName(), user.getEmail())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long activeMembers(Long orgId) {
+        return orgMemberRepository.countActive(orgId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long pendingInvites(Long orgId) {
+        return inviteRepository.countOpen(orgId, Instant.now());
     }
 }

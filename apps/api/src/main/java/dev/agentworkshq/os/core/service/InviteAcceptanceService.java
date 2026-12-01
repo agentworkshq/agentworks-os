@@ -20,6 +20,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,7 +65,8 @@ public class InviteAcceptanceService {
         Invite invite = usable(inviteRepository.findByTokenHash(InviteTokens.hash(token)));
         Organization organization = organization(invite);
         return new InviteInfoResponse(invite.getEmail(), organization.getName(), invite.getRole(),
-                userRepository.isEmailTaken(invite.getEmail()));
+                userRepository.isEmailTaken(invite.getEmail()),
+                orgMemberRepository.hasActiveMembership(invite.getEmail()));
     }
 
     /**
@@ -90,7 +92,7 @@ public class InviteAcceptanceService {
         events.publishEvent(new InviteAccepted(organization.getId(), user.getId(), invite.getTeamId()));
 
         return new Acceptance(ProfileMapper.toMeResponse(member),
-                newAccount ? new AuthenticatedUser(user.getId(), organization.getId()) : null);
+                newAccount ? new AuthenticatedUser(user.getId()) : null);
     }
 
     private static Invite usable(Optional<Invite> found) {
@@ -118,7 +120,10 @@ public class InviteAcceptanceService {
                 .orElseThrow(() -> new ForbiddenException(ErrorMessages.E026));
     }
 
-    /** Someone who was removed earlier gets the old membership back, with the invited role. */
+    /**
+     * Someone who was removed or deactivated earlier gets the old membership back, with the invited
+     * role. A person belongs to one organization at a time.
+     */
     private OrgMember join(Organization organization, User user, Role role) {
         Optional<OrgMember> earlier = orgMemberRepository.findIncludingRemoved(organization.getId(), user.getId());
         if (earlier.filter(member -> member.isActive() && !member.isDeleted()).isPresent()) {
@@ -130,10 +135,18 @@ public class InviteAcceptanceService {
             created.setUser(user);
             return created;
         });
+        if (orgMemberRepository.findActiveByUserId(user.getId()).isPresent()) {
+            throw new ResourceAlreadyExistException(ErrorMessages.E030);
+        }
         member.setRole(role);
         member.setDeleted(false);
         member.setActive(true);
-        return orgMemberRepository.saveAndFlush(member);
+        try {
+            return orgMemberRepository.saveAndFlush(member);
+        } catch (DataIntegrityViolationException e) {
+            // Another request gave the same person an active membership in the meantime.
+            throw new ResourceAlreadyExistException(ErrorMessages.E030);
+        }
     }
 
     private static boolean isMissing(String text) {

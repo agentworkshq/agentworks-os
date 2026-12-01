@@ -42,7 +42,8 @@ public class AuthService {
     /**
      * Checks the credentials. Not transactional, so that the log entry of a failed attempt is kept
      * although an exception follows. Every failure gives the same error, which does not reveal
-     * whether the account exists.
+     * whether the account exists. Someone without an active membership can log in: they get a profile
+     * without organization and can join one through an invite.
      */
     public Login authenticate(LoginRequest request) {
         Optional<User> found = userRepository.findByEmail(EmailAddresses.normalize(request.email()));
@@ -50,29 +51,33 @@ public class AuthService {
                 found.map(User::getPasswordHash).orElse(unknownUserHash));
         User user = found.orElseThrow(AuthService::invalidCredentials);
 
-        Optional<OrgMember> membership = orgMemberRepository.findFirstByUserIdOrderByIdAsc(user.getId());
+        Optional<OrgMember> membership = orgMemberRepository.findActiveByUserId(user.getId());
         Long orgId = membership.map(member -> member.getOrganization().getId()).orElse(null);
-        if (!passwordMatches || !user.isActive() || membership.isEmpty()) {
+        if (!passwordMatches || !user.isActive()) {
             activityLog.record(user.getId(), orgId, CoreActivityAction.LOGIN_FAILED, null);
             throw invalidCredentials();
         }
 
         activityLog.record(user.getId(), orgId, CoreActivityAction.LOGIN_SUCCESS, null);
-        return new Login(new AuthenticatedUser(user.getId(), orgId),
-                ProfileMapper.toMeResponse(membership.get()));
+        return new Login(new AuthenticatedUser(user.getId()), profile(user, membership));
     }
 
     @Transactional(readOnly = true)
     public MeResponse currentProfile() {
-        return orgMemberRepository.findByUserIdAndOrganizationId(currentUser.userId(), currentUser.orgId())
-                .filter(member -> member.getUser().isActive())
-                .map(ProfileMapper::toMeResponse)
+        User user = userRepository.findById(currentUser.userId())
+                .filter(User::isActive)
                 .orElseThrow(() -> new UnauthorizedException(ErrorMessages.E003));
+        return profile(user, orgMemberRepository.findActiveByUserId(user.getId()));
     }
 
     /** Records the logout. The session itself is ended by the web layer. */
     public void recordLogout() {
-        activityLog.log(CoreActivityAction.LOGOUT, null);
+        activityLog.record(currentUser.userId(), currentUser.activeOrgId().orElse(null),
+                CoreActivityAction.LOGOUT, null);
+    }
+
+    private static MeResponse profile(User user, Optional<OrgMember> membership) {
+        return membership.map(ProfileMapper::toMeResponse).orElseGet(() -> ProfileMapper.toMeResponse(user));
     }
 
     private static UnauthorizedException invalidCredentials() {

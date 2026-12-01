@@ -11,5 +11,6 @@ enum ProjectActivityAction implements ActivityAction {
     TEAM_UPDATED,
     TEAM_DELETED,
     TEAM_MEMBER_ADDED,
-    TEAM_MEMBER_REMOVED
+    TEAM_MEMBER_REMOVED,
+    MEMBER_MOVED
 }

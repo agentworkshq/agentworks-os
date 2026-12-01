@@ -103,6 +103,16 @@ public class TeamMemberService {
         teamMemberRepository.save(member);
     }
 
+    /**
+     * Takes someone off every team of the organization, in a transaction of its own. Nobody needs to be
+     * logged in: it follows from the person having been removed from the organization.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    void removeFromAllTeams(Long orgId, Long userId) {
+        teamMemberRepository.findByUserIdAndTeamProductOrgId(userId, orgId)
+                .forEach(member -> member.setDeleted(true));
+    }
+
     @Transactional
     public void remove(Long teamId, Long userId) {
         Team team = lookup.teamForUpdate(teamId);

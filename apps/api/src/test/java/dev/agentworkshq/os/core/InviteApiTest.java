@@ -479,6 +479,11 @@ class InviteApiTest {
         assertError(accept(kim, token, null, null), 403, "E026", "/api/invites/accept");
         assertError(accept(admin, token, null, null), 403, "E026", "/api/invites/accept");
         assertThat(count("org_members")).isEqualTo(3);
+        // Sam is an active member of an organization already, and belongs to one at a time.
+        assertError(accept(sam, token, null, null), 409, "E030", "/api/invites/accept");
+        assertThat(count("org_members")).isEqualTo(3);
+        jdbc.update("UPDATE org_members SET is_active = FALSE WHERE org_id = 2 AND user_id = ?",
+                userId("sam@example.com"));
 
         accept(sam, token, null, null).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.organization.id").value(1))
@@ -529,6 +534,8 @@ class InviteApiTest {
                 Long.class, samId);
         jdbc.update("INSERT INTO team_members (created_on, updated_on, is_active, is_deleted, team_id, user_id, role) "
                 + "VALUES (now(), now(), TRUE, TRUE, ?, ?, 'LEAD')", team, samId);
+
+        jdbc.update("UPDATE org_members SET is_active = FALSE WHERE org_id = 2 AND user_id = ?", samId);
 
         invite(admin, "sam@example.com", "MEMBER", team).andExpect(status().isCreated());
         accept(sam, mailedToken("sam@example.com"), null, null).andExpect(status().isOk());

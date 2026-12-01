@@ -38,7 +38,12 @@ public enum ErrorMessages {
     E025(HttpStatus.CONFLICT, "Only pending invites can be revoked"),
     E026(HttpStatus.FORBIDDEN, "Log in with the invited email address to accept this invite"),
     E027(HttpStatus.BAD_REQUEST, "Name and password are required to create an account"),
-    E028(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Try again later");
+    E028(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Try again later"),
+    E029(HttpStatus.FORBIDDEN, "You are not an active member of an organization"),
+    E030(HttpStatus.CONFLICT, "This account already belongs to another organization"),
+    E031(HttpStatus.CONFLICT, "The organization must keep at least one active administrator"),
+    E032(HttpStatus.CONFLICT, "The organization owner cannot be demoted, deactivated or removed"),
+    E033(HttpStatus.CONFLICT, "You cannot deactivate or remove yourself");
 
     private final HttpStatus httpStatus;
     private final String message;

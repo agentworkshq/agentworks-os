@@ -464,9 +464,12 @@ class ProjectsApiTest {
                     .andExpect(jsonPath("$.data[*].email")
                             .value(contains("admin@example.com", "member@example.com")))
                     .andExpect(jsonPath("$.data[*].role").value(contains("ADMIN", "MEMBER")))
-                    .andExpect(jsonPath("$.data[0].id").value(adminId))
+                    .andExpect(jsonPath("$.data[0].userId").value(adminId))
+                    .andExpect(jsonPath("$.data[*].active").value(contains(true, true)))
                     .andExpect(jsonPath("$.metadata.totalItems").value(2));
-            assertNothingInternal(result);
+            // The flag of the membership is part of the list, nothing else of the stored rows is.
+            assertThat(result.andReturn().getResponse().getContentAsString())
+                    .doesNotContain("\"deleted\"", "\"orgId\"", "passwordHash");
         }
     }
 

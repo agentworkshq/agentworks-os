@@ -32,6 +32,9 @@ final class ProjectApiExamples {
     static final String MEMBER_LIST =
             SUCCESS + "Team members retrieved successfully\", \"data\": [" + MEMBER + "]" + ONE_PAGE + END;
     static final String MEMBER_ADDED = SUCCESS + "Team member added successfully\", \"data\": " + MEMBER + END;
+    static final String MEMBER_MOVED = SUCCESS + "Team member moved successfully\", \"data\": " + MEMBER + END;
+    static final String SUMMARY = SUCCESS + "Summary retrieved successfully\", \"data\": "
+            + "{\"products\": 3, \"teams\": 5, \"activeMembers\": 12, \"pendingInvites\": 2}" + END;
 
     private static final String ERROR = "{\"status\": \"error\", \"data\": null, \"timestamp\": " + TIME + ", ";
 
@@ -61,6 +64,12 @@ final class ProjectApiExamples {
             + "\"message\": \"Product still has teams. Delete its teams first\", \"path\": \"/api/products/1\"}";
     static final String ALREADY_MEMBER = ERROR + "\"errorCode\": \"E017\", "
             + "\"message\": \"User is already a member of this team\", \"path\": \"/api/teams/1/members\"}";
+
+    static final String NO_ORGANIZATION = ERROR + "\"errorCode\": \"E029\", "
+            + "\"message\": \"You are not an active member of an organization\", "
+            + "\"path\": \"/api/dashboard/summary\"}";
+    static final String MOVE_NOT_FOUND = ERROR + "\"errorCode\": \"E014\", "
+            + "\"message\": \"Organization member not found\", \"path\": \"/api/members/3/team\"}";
 
     private ProjectApiExamples() {
     }

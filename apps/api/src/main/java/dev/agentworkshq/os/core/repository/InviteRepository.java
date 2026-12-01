@@ -20,6 +20,13 @@ public interface InviteRepository extends JpaRepository<Invite, Long> {
 
     Optional<Invite> findByTokenHash(String tokenHash);
 
+    /** Invites that are still waiting for an answer: not accepted, revoked or past their expiry time. */
+    @Query("""
+            select count(i) from Invite i
+            where i.orgId = :orgId and i.status = dev.agentworkshq.os.core.service.InviteStatus.PENDING
+              and i.expiresAt > :now""")
+    long countOpen(@Param("orgId") Long orgId, @Param("now") java.time.Instant now);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select i from Invite i where i.tokenHash = :tokenHash")
     Optional<Invite> lockByTokenHash(@Param("tokenHash") String tokenHash);

@@ -12,6 +12,11 @@ final class ProfileMapper {
     private ProfileMapper() {
     }
 
+    /** The profile of someone who belongs to no organization. */
+    static MeResponse toMeResponse(User user) {
+        return new MeResponse(new UserResponse(user.getId(), user.getName(), user.getEmail()), null, null);
+    }
+
     /** The user and organization of the membership must already be loaded. */
     static MeResponse toMeResponse(OrgMember member) {
         User user = member.getUser();

@@ -16,6 +16,9 @@ public interface TeamMemberRepository extends JpaRepository<TeamMember, Long> {
 
     List<TeamMember> findByTeamIdAndTeamProductOrgId(Long teamId, Long orgId);
 
+    /** All teams of the organization the person is on. */
+    List<TeamMember> findByUserIdAndTeamProductOrgId(Long userId, Long orgId);
+
     Optional<TeamMember> findByTeamIdAndUserIdAndTeamProductOrgId(Long teamId, Long userId, Long orgId);
 
     // Native on purpose: a removed membership still occupies its place in the unique constraint.

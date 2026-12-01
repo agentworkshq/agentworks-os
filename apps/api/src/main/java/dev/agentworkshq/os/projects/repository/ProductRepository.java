@@ -17,6 +17,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Optional<Product> findByIdAndOrgId(Long id, Long orgId);
 
+    long countByOrgId(Long orgId);
+
     /** Holds the row until the transaction ends, so that changes to one product happen one at a time. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Product p where p.id = :id and p.orgId = :orgId")
