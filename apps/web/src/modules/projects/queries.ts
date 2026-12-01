@@ -1,9 +1,13 @@
 import { keepPreviousData, type QueryKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { ApiException } from '@/lib/api'
+import { toastError } from '@/lib/notify'
+import { overviewKey } from '@/lib/queryKeys'
 import * as api from './api'
 
 const keys = {
+  summary: [...overviewKey, 'summary'] as const,
+  tree: [...overviewKey, 'tree'] as const,
   productLists: ['projects', 'products', 'list'] as const,
   productList: (page: number) => ['projects', 'products', 'list', page] as const,
   products: ['projects', 'products'] as const,
@@ -15,7 +19,24 @@ const keys = {
   teamOptions: ['projects', 'teamOptions'] as const,
 }
 
+/** The member lists of this module, which change when someone is deactivated or removed. */
+export const memberDirectoryKeys = [keys.orgMembers, ['projects', 'teamMembers']] as const
+
 export const isNotFound = (error: unknown) => error instanceof ApiException && error.httpStatus === 404
+
+export function useDashboardSummary() {
+  return useQuery({
+    queryKey: keys.summary,
+    queryFn: ({ signal }) => api.fetchDashboardSummary(signal),
+  })
+}
+
+export function useProductTree() {
+  return useQuery({
+    queryKey: keys.tree,
+    queryFn: ({ signal }) => api.fetchProductTree(signal),
+  })
+}
 
 export function useProducts(page: number) {
   return useQuery({
@@ -83,7 +104,7 @@ function useChange<Input, Result>({ change, stale, success, fields = [] }: Chang
     onError: (error) => {
       const errors = error instanceof ApiException ? error.errors : []
       const shownByForm = errors.length > 0 && errors.every(({ field }) => fields.includes(field))
-      if (!shownByForm) toast.error(error.message)
+      if (!shownByForm) toastError(error)
     },
     // After a failure too: it often means that the data on screen is out of date.
     onSettled: () => Promise.all(stale.map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
@@ -94,7 +115,7 @@ export function useSaveProduct(id: number | undefined) {
   return useChange({
     change: (input: api.ProductInput) =>
       id === undefined ? api.createProduct(input) : api.updateProduct(id, input),
-    stale: [keys.products, keys.teamOptions],
+    stale: [keys.products, keys.teamOptions, overviewKey],
     success: id === undefined ? 'Product created' : 'Product updated',
     fields: ['name', 'description'],
   })
@@ -104,7 +125,7 @@ export function useDeleteProduct() {
   return useChange({
     change: api.deleteProduct,
     // The deleted product itself is not reloaded: its page is being left.
-    stale: [keys.productLists, keys.teamOptions],
+    stale: [keys.productLists, keys.teamOptions, overviewKey],
     success: 'Product deleted',
   })
 }
@@ -113,7 +134,7 @@ export function useSaveTeam(productId: number, id: number | undefined) {
   return useChange({
     change: (input: api.TeamInput) =>
       id === undefined ? api.createTeam(productId, input) : api.updateTeam(id, input),
-    stale: [keys.teams(productId), keys.teamOptions],
+    stale: [keys.teams(productId), keys.teamOptions, overviewKey],
     success: id === undefined ? 'Team created' : 'Team updated',
     fields: ['name', 'description'],
   })
@@ -122,7 +143,7 @@ export function useSaveTeam(productId: number, id: number | undefined) {
 export function useDeleteTeam(productId: number) {
   return useChange({
     change: api.deleteTeam,
-    stale: [keys.teams(productId), keys.teamOptions],
+    stale: [keys.teams(productId), keys.teamOptions, overviewKey],
     success: 'Team deleted',
   })
 }

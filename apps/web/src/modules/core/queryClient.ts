@@ -1,9 +1,13 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
 import { ApiException } from '@/lib/api'
+import { toastError } from '@/lib/notify'
 import { currentUserKey } from './auth'
 
-/** A refused request can mean that the session ended or the role changed, so both are read again. */
+/**
+ * A refused request can mean that the session ended, the role changed, or the user was deactivated or
+ * removed (error code E029), so the current user is read again. Without an organization the app then
+ * shows the no-organization card.
+ */
 function recheckCurrentUser(error: Error) {
   if (error instanceof ApiException && (error.httpStatus === 401 || error.httpStatus === 403)) {
     void queryClient.invalidateQueries({ queryKey: currentUserKey })
@@ -12,7 +16,7 @@ function recheckCurrentUser(error: Error) {
 
 function handleQueryError(error: Error) {
   // The id keeps several refused requests from stacking the same message.
-  if (error instanceof ApiException && error.httpStatus === 403) toast.error(error.message, { id: error.message })
+  if (error instanceof ApiException && error.httpStatus === 403) toastError(error, error.message)
   recheckCurrentUser(error)
 }
 

@@ -5,14 +5,15 @@ import type { NavItem } from '@/components/Sidebar'
 import { useCurrentUser, useLogout } from './auth'
 import { roleLabels } from './roles'
 
-const navItems: NavItem[] = [
+const navItems = (isAdmin: boolean): NavItem[] => [
   { label: 'Dashboard', icon: LayoutPanelLeft, to: '/dashboard' },
   { label: 'Products', icon: Shapes, to: '/products' },
   { label: 'Members', icon: Users, to: '/members' },
-  { label: 'Activity', icon: Activity },
+  // Only administrators may read the activity.
+  { label: 'Activity', icon: Activity, to: isAdmin ? '/activity' : undefined },
 ]
 
-const disabledNavItems: NavItem[] = navItems.map(({ label, icon }) => ({ label, icon }))
+const disabledNavItems: NavItem[] = navItems(false).map(({ label, icon }) => ({ label, icon }))
 
 export function CoreLayout() {
   const { data } = useCurrentUser()
@@ -32,7 +33,7 @@ export function CoreLayout() {
   return (
     <AppLayout
       title={title}
-      navItems={data.organization ? navItems : disabledNavItems}
+      navItems={data.organization ? navItems(data.role === 'ADMIN') : disabledNavItems}
       user={{ name: data.user.name, email: data.user.email, role }}
       onLogout={() => logout.mutate()}
       isLoggingOut={logout.isPending}

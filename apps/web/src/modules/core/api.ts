@@ -49,6 +49,18 @@ export type Member = {
 type MemberPayload = Omit<Member, 'userId' | 'active'> &
   Partial<Pick<Member, 'userId' | 'active'>> & { id?: number }
 
+export async function changeMemberRole(userId: number, role: Role) {
+  await apiRequest<unknown>(`/api/members/${userId}/role`, { method: 'PATCH', body: { role } })
+}
+
+export async function changeMemberStatus(userId: number, active: boolean) {
+  await apiRequest<unknown>(`/api/members/${userId}/status`, { method: 'PATCH', body: { active } })
+}
+
+export async function removeMember(userId: number) {
+  await apiRequest<void>(`/api/members/${userId}`, { method: 'DELETE' })
+}
+
 export async function fetchMembers(page: number, size: number, signal?: AbortSignal): Promise<Page<Member>> {
   const { items, metadata } = await fetchPage<MemberPayload>('/api/members', page, size, signal)
   return {

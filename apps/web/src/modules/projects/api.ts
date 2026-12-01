@@ -112,6 +112,36 @@ export async function fetchOrgMembers(signal?: AbortSignal): Promise<Page<OrgMem
   return { items: items.map(({ userId, name, email, role }) => ({ id: userId, name, email, role })), metadata }
 }
 
+export type DashboardSummary = {
+  products: number
+  teams: number
+  activeMembers: number
+  pendingInvites: number
+}
+
+export const fetchDashboardSummary = async (signal?: AbortSignal) =>
+  (await apiRequest<DashboardSummary>('/api/dashboard/summary', { signal })).data
+
+/** One product with its teams, as the dashboard shows it. */
+export type ProductWithTeams = {
+  product: Product
+  teams: Team[]
+}
+
+export const DASHBOARD_PRODUCT_LIMIT = 10
+
+/** The first products of the organization with their teams. */
+export async function fetchProductTree(signal?: AbortSignal): Promise<Page<ProductWithTeams>> {
+  const products = await fetchPage<Product>('/api/products', 0, DASHBOARD_PRODUCT_LIMIT, signal)
+  const items = await Promise.all(
+    products.items.map(async (product) => {
+      const teams = await fetchPage<Team>(`/api/products/${product.id}/teams`, 0, MAX_PAGE_SIZE, signal)
+      return { product, teams: teams.items }
+    }),
+  )
+  return { items, metadata: products.metadata }
+}
+
 /** The teams of one product, for a select that offers every team of the organization. */
 export type TeamOptionGroup = {
   productId: number

@@ -5,21 +5,14 @@ import { type DataTableColumn, DataTable } from '@/components/DataTable'
 import { EmptyState } from '@/components/EmptyState'
 import { LoadError } from '@/components/LoadError'
 import { Pagination } from '@/components/Pagination'
-import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
 import { usePageParam } from '@/lib/pageParam'
 import { useTeamOptions } from '@/modules/projects/queries'
-import type { Invite, InviteStatus } from '../invitesApi'
+import type { Invite } from '../invitesApi'
 import { useInvites, useResendInvite, useRevokeInvite } from '../queries'
+import { InviteStatusBadge } from './InviteStatusBadge'
 import { RoleBadge } from './RoleBadge'
-
-const statuses = {
-  PENDING: { label: 'Pending', tone: 'active' },
-  ACCEPTED: { label: 'Accepted', tone: 'success' },
-  EXPIRED: { label: 'Expired', tone: 'neutral' },
-  REVOKED: { label: 'Revoked', tone: 'danger' },
-} as const satisfies Record<InviteStatus, object>
 
 type InvitesTabProps = {
   /** The button that starts a new invite, offered while there is none. */
@@ -58,9 +51,7 @@ export function InvitesTab({ inviteButton }: InvitesTabProps) {
     {
       id: 'status',
       header: 'Status',
-      cell: (invite) => (
-        <StatusBadge tone={statuses[invite.status].tone}>{statuses[invite.status].label}</StatusBadge>
-      ),
+      cell: (invite) => <InviteStatusBadge status={invite.status} />,
     },
     {
       id: 'sent',

@@ -1,6 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router'
 import { CoreLayout } from './CoreLayout'
 import { AcceptInvitePage } from './pages/AcceptInvitePage'
+import { ActivityPage } from './pages/ActivityPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { MembersPage } from './pages/MembersPage'
@@ -27,6 +28,7 @@ export const coreRoutes = (workspacePages: RouteObject[]): RouteObject[] => [
         children: [
           { path: '/dashboard', element: <DashboardPage />, handle: { title: 'Dashboard' } },
           { path: '/members', element: <MembersPage />, handle: { title: 'Members' } },
+          { path: '/activity', element: <ActivityPage />, handle: { title: 'Activity' } },
           ...workspacePages,
         ],
       },
