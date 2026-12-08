@@ -1,7 +1,16 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { ApiException } from '@/lib/api'
-import { type CurrentUser, fetchCurrentUser, logIn, logOut, signUp, type SignupInput } from './api'
+import {
+  type CurrentUser,
+  fetchCurrentUser,
+  logIn,
+  logOut,
+  requestPasswordReset,
+  resetPassword,
+  signUp,
+  type SignupInput,
+} from './api'
 
 export const currentUserKey = ['auth', 'me'] as const
 
@@ -57,6 +66,19 @@ export function useSignup() {
         await navigate('/login', { replace: true })
       }
     },
+  })
+}
+
+export function useForgotPassword() {
+  return useMutation({ mutationFn: requestPasswordReset })
+}
+
+export function useResetPassword() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: resetPassword,
+    // A new password ends the account's sessions, which may include this browser's.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: currentUserKey }),
   })
 }
 

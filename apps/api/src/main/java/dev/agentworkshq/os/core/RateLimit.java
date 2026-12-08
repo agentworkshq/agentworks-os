@@ -10,10 +10,12 @@ public enum RateLimit {
     LOGIN,
     /** How often failed logins of one account are written to the activity log. */
     LOGIN_FAILURE_LOG,
-    SIGNUP;
+    SIGNUP,
+    FORGOT_PASSWORD,
+    RESET_PASSWORD;
 
     /** Whether callers are told apart by their address even when they are logged in. */
     boolean countsByAddress() {
-        return this == LOGIN || this == SIGNUP;
+        return this == LOGIN || this == SIGNUP || this == FORGOT_PASSWORD || this == RESET_PASSWORD;
     }
 }

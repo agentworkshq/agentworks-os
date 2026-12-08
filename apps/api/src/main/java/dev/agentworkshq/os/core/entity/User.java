@@ -25,6 +25,10 @@ public class User extends BaseEntity {
     @Column(name = "PASSWORD_HASH", nullable = false, length = 100)
     private String passwordHash;
 
+    /** Raised on every password change, which ends the sessions started before it. */
+    @Column(name = "PASSWORD_VERSION", nullable = false)
+    private int passwordVersion;
+
     // True until addresses are verified by mail.
     @Column(name = "EMAIL_VERIFIED", nullable = false)
     private boolean emailVerified = true;

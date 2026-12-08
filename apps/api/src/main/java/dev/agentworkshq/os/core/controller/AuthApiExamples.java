@@ -61,6 +61,38 @@ final class AuthApiExamples {
             {"status": "error", "message": "Too many requests. Try again later", "errorCode": "E028",
              "data": null, "path": "/api/auth/login", "timestamp": "2026-09-19T10:15:30Z"}""";
 
+    static final String FORGOT_ACCEPTED = """
+            {"status": "success", "message": "If an account has this address, a reset link is on its way",
+             "data": null, "timestamp": "2026-09-19T10:15:30Z"}""";
+
+    static final String FORGOT_INVALID = """
+            {"status": "error", "message": "Validation failed", "errorCode": "E005",
+             "data": null, "errors": [{"field": "email", "message": "must be a well-formed email address"}], "path": "/api/auth/forgot-password", "timestamp": "2026-09-19T10:15:30Z"}""";
+
+    static final String FORGOT_FORBIDDEN = """
+            {"status": "error", "message": "You do not have permission to perform this action", "errorCode": "E004",
+             "data": null, "path": "/api/auth/forgot-password", "timestamp": "2026-09-19T10:15:30Z"}""";
+
+    static final String FORGOT_LIMITED = """
+            {"status": "error", "message": "Too many requests. Try again later", "errorCode": "E028",
+             "data": null, "path": "/api/auth/forgot-password", "timestamp": "2026-09-19T10:15:30Z"}""";
+
+    static final String RESET_INVALID = """
+            {"status": "error", "message": "Validation failed", "errorCode": "E005",
+             "data": null, "errors": [{"field": "password", "message": "must be at least 8 characters"}], "path": "/api/auth/reset-password", "timestamp": "2026-09-19T10:15:30Z"}""";
+
+    static final String RESET_FORBIDDEN = """
+            {"status": "error", "message": "You do not have permission to perform this action", "errorCode": "E004",
+             "data": null, "path": "/api/auth/reset-password", "timestamp": "2026-09-19T10:15:30Z"}""";
+
+    static final String RESET_UNKNOWN = """
+            {"status": "error", "message": "Password reset link is invalid or no longer available", "errorCode": "E034",
+             "data": null, "path": "/api/auth/reset-password", "timestamp": "2026-09-19T10:15:30Z"}""";
+
+    static final String RESET_LIMITED = """
+            {"status": "error", "message": "Too many requests. Try again later", "errorCode": "E028",
+             "data": null, "path": "/api/auth/reset-password", "timestamp": "2026-09-19T10:15:30Z"}""";
+
     private AuthApiExamples() {
     }
 }

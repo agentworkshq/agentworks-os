@@ -33,6 +33,15 @@ export async function signUp(input: SignupInput) {
   return (await apiRequest<CurrentUser>('/api/auth/signup', { method: 'POST', body: input })).data
 }
 
+/** Succeeds whether or not an account has the address. */
+export async function requestPasswordReset(email: string) {
+  await apiRequest<void>('/api/auth/forgot-password', { method: 'POST', body: { email } })
+}
+
+export async function resetPassword(input: { token: string; password: string }) {
+  await apiRequest<void>('/api/auth/reset-password', { method: 'POST', body: input })
+}
+
 export async function logOut() {
   await apiRequest<void>('/api/auth/logout', { method: 'POST' })
 }

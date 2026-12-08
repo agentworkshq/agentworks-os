@@ -75,7 +75,7 @@ public class AuthService {
         }
 
         activityLog.record(user.getId(), orgId, CoreActivityAction.LOGIN_SUCCESS, null);
-        return new Login(new AuthenticatedUser(user.getId()), profile(user, membership));
+        return new Login(new AuthenticatedUser(user.getId(), user.getPasswordVersion()), profile(user, membership));
     }
 
     @Transactional(readOnly = true)

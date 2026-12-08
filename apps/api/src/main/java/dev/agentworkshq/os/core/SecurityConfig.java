@@ -1,5 +1,6 @@
 package dev.agentworkshq.os.core;
 
+import dev.agentworkshq.os.core.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.ServletContextInitializer;
@@ -12,6 +13,7 @@ import org.springframework.security.config.annotation.web.configurers.RequestCac
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
@@ -19,8 +21,9 @@ import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 
 /**
- * Session based security for a single page application. Signup, login, looking up and accepting an
- * invite, the health check and the API documentation are public, everything else requires a login.
+ * Session based security for a single page application. Signup, login, password reset, looking up and
+ * accepting an invite, the health check and the API documentation are public, everything else requires
+ * a login.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(WebProperties.class)
@@ -40,16 +43,19 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityErrorHandler errorHandler,
                                             SecurityContextRepository securityContextRepository,
                                             CsrfTokenRepository csrfTokenRepository,
+                                            UserRepository userRepository,
                                             @Value("${app.api-docs-enabled}") boolean apiDocsEnabled) {
         if (!apiDocsEnabled) {
             http.addFilterBefore(new DisabledApiDocsFilter(errorHandler), CsrfFilter.class);
         }
+        http.addFilterAfter(new OutdatedSessionFilter(userRepository), SecurityContextHolderFilter.class);
         return http
                 .authorizeHttpRequests(requests -> {
                     if (apiDocsEnabled) {
                         requests.requestMatchers(HttpMethod.GET, API_DOCS_PATHS).permitAll();
                     }
                     requests.requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login",
+                                "/api/auth/forgot-password", "/api/auth/reset-password",
                                 "/api/invites/accept").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/invites/info").permitAll()
                         .requestMatchers(HttpMethod.GET, HEALTH_PATH).permitAll()

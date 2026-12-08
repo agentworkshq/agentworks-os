@@ -5,3 +5,5 @@ app:
     login: 10000
     signup: 10000
     invite-resend: 10000
+    forgot-password: 10000
+    reset-password: 10000

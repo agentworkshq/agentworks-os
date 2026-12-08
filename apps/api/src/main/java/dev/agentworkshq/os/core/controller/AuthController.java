@@ -3,10 +3,13 @@ package dev.agentworkshq.os.core.controller;
 import dev.agentworkshq.os.core.RateLimit;
 import dev.agentworkshq.os.core.RateLimited;
 import dev.agentworkshq.os.core.SessionManager;
+import dev.agentworkshq.os.core.dto.ForgotPasswordRequest;
 import dev.agentworkshq.os.core.dto.LoginRequest;
 import dev.agentworkshq.os.core.dto.MeResponse;
+import dev.agentworkshq.os.core.dto.ResetPasswordRequest;
 import dev.agentworkshq.os.core.dto.SignupRequest;
 import dev.agentworkshq.os.core.service.AuthService;
+import dev.agentworkshq.os.core.service.PasswordResetService;
 import dev.agentworkshq.os.core.service.SignupService;
 import dev.agentworkshq.os.shared.dto.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,11 +38,14 @@ public class AuthController {
     private final SignupService signupService;
     private final AuthService authService;
     private final SessionManager sessionManager;
+    private final PasswordResetService passwordResetService;
 
-    public AuthController(SignupService signupService, AuthService authService, SessionManager sessionManager) {
+    public AuthController(SignupService signupService, AuthService authService, SessionManager sessionManager,
+                          PasswordResetService passwordResetService) {
         this.signupService = signupService;
         this.authService = authService;
         this.sessionManager = sessionManager;
+        this.passwordResetService = passwordResetService;
     }
 
     @Operation(summary = "Create an account and its organization")
@@ -92,6 +98,50 @@ public class AuthController {
         AuthService.Login login = authService.authenticate(request);
         sessionManager.signIn(login.user(), httpRequest, httpResponse);
         return ResponseEntity.ok(ApiResponse.success("Logged in successfully", login.profile()));
+    }
+
+    @Operation(summary = "Ask for a link to set a new password")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",
+            description = "Accepted, whether or not an account has the address", useReturnTypeSchema = true,
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = AuthApiExamples.FORGOT_ACCEPTED)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid input",
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = AuthApiExamples.FORGOT_INVALID)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "CSRF token missing",
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = AuthApiExamples.FORGOT_FORBIDDEN)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Too many requests",
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = AuthApiExamples.FORGOT_LIMITED)))
+    @RateLimited(RateLimit.FORGOT_PASSWORD)
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponse<Void>> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        passwordResetService.requestReset(request);
+        return ResponseEntity.ok(ApiResponse.success(
+                "If an account has this address, a reset link is on its way", null));
+    }
+
+    @Operation(summary = "Set a new password with the token from the reset link")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204", description = "Password changed",
+            content = @Content)
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid input",
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = AuthApiExamples.RESET_INVALID)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "CSRF token missing",
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = AuthApiExamples.RESET_FORBIDDEN)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Unknown, used or expired link",
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = AuthApiExamples.RESET_UNKNOWN)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Too many requests",
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = AuthApiExamples.RESET_LIMITED)))
+    @RateLimited(RateLimit.RESET_PASSWORD)
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<Void>> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        passwordResetService.reset(request);
+        return ResponseEntity.noContent().build();
     }
 
     @Operation(summary = "End the current session")

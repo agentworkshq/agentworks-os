@@ -8,7 +8,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 
 /**
- * Creates the secret of an invite link. A fast hash is enough to store it, because the token is long
+ * Creates the secret of an invite or password reset link. A fast hash is enough to store it, because the token is long
  * and random and so cannot be guessed from the hash.
  */
 final class InviteTokens {

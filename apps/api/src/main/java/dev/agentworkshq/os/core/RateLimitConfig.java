@@ -18,7 +18,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 /**
  * Applies {@link RateLimited}. The check runs before the request body is read, so rejected and
  * invalid requests are counted too. Logged-in callers are told apart by their account, others by the
- * client address. Login and signup always go by the address.
+ * client address. Login, signup and password reset always go by the address.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(RateLimitProperties.class)

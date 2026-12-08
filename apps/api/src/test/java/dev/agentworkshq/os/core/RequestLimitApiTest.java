@@ -24,7 +24,9 @@ import org.springframework.test.web.servlet.ResultActions;
         "app.rate-limit.window=1h",
         "app.rate-limit.login=3",
         "app.rate-limit.signup=2",
-        "app.rate-limit.invite-resend=3"})
+        "app.rate-limit.invite-resend=3",
+        "app.rate-limit.forgot-password=2",
+        "app.rate-limit.reset-password=2"})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class RequestLimitApiTest extends ApiTestSupport {
@@ -80,6 +82,34 @@ class RequestLimitApiTest extends ApiTestSupport {
 
         // The fourth request of the administrator, whatever it asks for.
         assertError(resend(admin, 99), 429, "E028", "/api/invites/99/resend");
+    }
+
+    @Test
+    void resetLinksAreLimitedPerEmailInAnyLetterCaseAndPerClientAddress() throws Exception {
+        String path = "/api/auth/forgot-password";
+        forgotFrom("10.5.0.1", "lost@example.com").andExpect(status().isOk());
+        forgotFrom("10.5.0.2", "LOST@example.com").andExpect(status().isOk());
+        assertError(forgotFrom("10.5.0.3", "Lost@Example.com"), 429, "E028", path);
+
+        forgotFrom("10.5.1.1", "a@example.com").andExpect(status().isOk());
+        forgotFrom("10.5.1.1", "b@example.com").andExpect(status().isOk());
+        assertError(forgotFrom("10.5.1.1", "c@example.com"), 429, "E028", path);
+    }
+
+    @Test
+    void passwordResetsAreLimitedPerClientAddress() throws Exception {
+        String path = "/api/auth/reset-password";
+        String json = body("token", "unknown", "password", PASSWORD);
+        for (int i = 0; i < 2; i++) {
+            assertError(postFrom("10.6.0.1", path, new MockHttpSession(), json), 404, "E034", path);
+        }
+
+        assertError(postFrom("10.6.0.1", path, new MockHttpSession(), json), 429, "E028", path);
+        assertError(postFrom("10.6.0.2", path, new MockHttpSession(), json), 404, "E034", path);
+    }
+
+    private ResultActions forgotFrom(String address, String email) throws Exception {
+        return postFrom(address, "/api/auth/forgot-password", new MockHttpSession(), body("email", email));
     }
 
     private ResultActions resend(MockHttpSession session, long inviteId) throws Exception {

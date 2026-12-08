@@ -3,8 +3,10 @@ import { CoreLayout } from './CoreLayout'
 import { AcceptInvitePage } from './pages/AcceptInvitePage'
 import { ActivityPage } from './pages/ActivityPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { LoginPage } from './pages/LoginPage'
 import { MembersPage } from './pages/MembersPage'
+import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { SignupPage } from './pages/SignupPage'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { PublicOnlyRoute } from './routes/PublicOnlyRoute'
@@ -16,10 +18,13 @@ export const coreRoutes = (workspacePages: RouteObject[]): RouteObject[] => [
     children: [
       { path: '/login', element: <LoginPage /> },
       { path: '/signup', element: <SignupPage /> },
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
     ],
   },
   // Open to everyone: the page itself decides what a visitor can do with the link.
   { path: '/invite/accept', element: <AcceptInvitePage /> },
+  // Also open to someone logged in, who may follow the link from their mail.
+  { path: '/reset-password', element: <ResetPasswordPage /> },
   {
     element: <ProtectedRoute />,
     children: [

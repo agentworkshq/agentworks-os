@@ -92,7 +92,7 @@ public class InviteAcceptanceService {
         events.publishEvent(new InviteAccepted(organization.getId(), user.getId(), invite.getTeamId()));
 
         return new Acceptance(ProfileMapper.toMeResponse(member),
-                newAccount ? new AuthenticatedUser(user.getId()) : null);
+                newAccount ? new AuthenticatedUser(user.getId(), user.getPasswordVersion()) : null);
     }
 
     private static Invite usable(Optional<Invite> found) {

@@ -6,6 +6,8 @@ enum CoreActivityAction implements ActivityAction {
     LOGIN_SUCCESS,
     LOGIN_FAILED,
     LOGOUT,
+    PASSWORD_RESET_REQUESTED,
+    PASSWORD_RESET,
     INVITE_SENT,
     INVITE_RESENT,
     INVITE_REVOKED,

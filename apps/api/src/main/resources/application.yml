@@ -86,6 +86,8 @@ app:
     from: ${MAIL_FROM:no-reply@localhost}
   invite:
     expiry-days: ${INVITE_EXPIRY_DAYS:7}
+  password-reset:
+    expiry-minutes: ${PASSWORD_RESET_EXPIRY_MINUTES:60}
   rate-limit:
     window: ${RATE_LIMIT_WINDOW:1m}
     invite-create: ${RATE_LIMIT_INVITE_CREATE:20}
@@ -94,6 +96,9 @@ app:
     login: ${RATE_LIMIT_LOGIN:10}
     signup: ${RATE_LIMIT_SIGNUP:5}
     signup-window: ${RATE_LIMIT_SIGNUP_WINDOW:1h}
+    forgot-password: ${RATE_LIMIT_FORGOT_PASSWORD:5}
+    forgot-password-window: ${RATE_LIMIT_FORGOT_PASSWORD_WINDOW:1h}
+    reset-password: ${RATE_LIMIT_RESET_PASSWORD:10}
   ai:
     groq:
       api-key: ${GROQ_API_KEY:}

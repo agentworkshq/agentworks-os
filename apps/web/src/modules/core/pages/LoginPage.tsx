@@ -69,6 +69,11 @@ export function LoginPage() {
             error={errors.fields.password}
             invalid={isRejected}
           />
+          <p className="text-right text-body-sm">
+            <Link to="/forgot-password" className="font-semibold text-link hover:underline">
+              Forgot password?
+            </Link>
+          </p>
           <SubmitButton pending={login.isPending} pendingLabel="Logging in…">
             Log in
           </SubmitButton>
