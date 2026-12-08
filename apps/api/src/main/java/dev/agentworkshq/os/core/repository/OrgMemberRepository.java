@@ -24,8 +24,8 @@ public interface OrgMemberRepository extends JpaRepository<OrgMember, Long> {
 
     /** Everyone with a membership in the organization, active or not, ordered by name. */
     @Query(value = """
-            select m from OrgMember m join fetch m.user u
-            where m.organization.id = :orgId and u.active = true
+            select m from OrgMember m join fetch m.user u join fetch m.organization o
+            where o.id = :orgId and u.active = true
             order by lower(u.name), u.id""",
             countQuery = """
             select count(m) from OrgMember m join m.user u

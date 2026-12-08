@@ -47,7 +47,6 @@ public class MemberTeamService {
     @Transactional
     public TeamMemberResponse move(Long userId, MemberTeamRequest request) {
         access.requireAdmin();
-        access.requireOrgMember(userId);
         Long orgId = currentUser.orgId();
 
         // Teams are locked in the order of their ids, so that two moves cannot wait for each other.
@@ -63,6 +62,9 @@ public class MemberTeamService {
             to = lookup.teamForUpdate(request.toTeamId());
             from = lookup.teamForUpdate(fromId);
         }
+
+        // Checked while the teams are locked, so that a removal running at the same time is seen.
+        access.requireOrgMember(userId);
 
         TeamMember leaving = null;
         if (fromId != null) {

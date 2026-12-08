@@ -104,11 +104,16 @@ public class TeamMemberService {
     }
 
     /**
-     * Takes someone off every team of the organization, in a transaction of its own. Nobody needs to be
-     * logged in: it follows from the person having been removed from the organization.
+     * Takes someone off every team of the organization and ends their role as lead, as part of the
+     * surrounding transaction. Nobody needs to be logged in: it follows from the person having been
+     * removed from the organization.
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional(propagation = Propagation.MANDATORY)
     void removeFromAllTeams(Long orgId, Long userId) {
+        // All teams are locked, so that a change running at the same time cannot name the person again.
+        teamRepository.lockAllByOrgId(orgId).stream()
+                .filter(team -> userId.equals(team.getLeadUserId()))
+                .forEach(team -> team.setLeadUserId(null));
         teamMemberRepository.findByUserIdAndTeamProductOrgId(userId, orgId)
                 .forEach(member -> member.setDeleted(true));
     }

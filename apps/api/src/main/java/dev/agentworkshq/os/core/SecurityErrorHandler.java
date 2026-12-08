@@ -41,7 +41,7 @@ class SecurityErrorHandler implements AuthenticationEntryPoint, AccessDeniedHand
         write(ErrorMessages.E004, request, response);
     }
 
-    private void write(ErrorMessages error, HttpServletRequest request, HttpServletResponse response)
+    void write(ErrorMessages error, HttpServletRequest request, HttpServletResponse response)
             throws IOException {
         int status = error.getHttpStatus().value();
         log.warn("{} ({}) on {} {}", error.name(), status, request.getMethod(), request.getRequestURI());

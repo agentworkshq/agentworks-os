@@ -1,5 +1,7 @@
 package dev.agentworkshq.os.core.controller;
 
+import dev.agentworkshq.os.core.RateLimit;
+import dev.agentworkshq.os.core.RateLimited;
 import dev.agentworkshq.os.core.SessionManager;
 import dev.agentworkshq.os.core.dto.LoginRequest;
 import dev.agentworkshq.os.core.dto.MeResponse;
@@ -54,6 +56,10 @@ public class AuthController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "Email already used",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = AuthApiExamples.EMAIL_TAKEN)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Too many requests",
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = AuthApiExamples.SIGNUP_LIMITED)))
+    @RateLimited(RateLimit.SIGNUP)
     @PostMapping("/signup")
     public ResponseEntity<ApiResponse<MeResponse>> signUp(@Valid @RequestBody SignupRequest request) {
         MeResponse created = signupService.signUp(request);
@@ -75,6 +81,10 @@ public class AuthController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "CSRF token missing",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = AuthApiExamples.LOGIN_FORBIDDEN)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Too many requests",
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = AuthApiExamples.LOGIN_LIMITED)))
+    @RateLimited(RateLimit.LOGIN)
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<MeResponse>> logIn(@Valid @RequestBody LoginRequest request,
                                                          HttpServletRequest httpRequest,

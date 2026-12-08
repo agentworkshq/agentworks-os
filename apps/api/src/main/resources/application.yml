@@ -38,7 +38,16 @@ spring:
           timeout: 5000
           writetimeout: 5000
 
+logging:
+  level:
+    # The persistence layer's own error log quotes stored values, such as the email address in a
+    # duplicate. Failures that matter are logged by the application.
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "off"
+    org.hibernate.orm.jdbc.error: "off"
+
 server:
+  # "native" takes the client address, scheme and host from a proxy on a private or local address.
+  forward-headers-strategy: ${app.forward-headers.${app.trust-proxy-headers}}
   servlet:
     session:
       # The session id travels only in a cookie that scripts cannot read.
@@ -58,12 +67,21 @@ springdoc:
   # Each endpoint documents its own responses.
   override-with-generic-response: false
   api-docs:
+    enabled: ${app.api-docs-enabled}
     path: /api/v3/api-docs
   swagger-ui:
+    enabled: ${app.api-docs-enabled}
     path: /api/swagger-ui.html
 
 app:
   base-url: ${APP_BASE_URL:http://localhost:5173}
+  # Empty: Secure cookies when base-url starts with https.
+  session-cookie-secure: ${SESSION_COOKIE_SECURE:}
+  trust-proxy-headers: ${TRUST_PROXY_HEADERS:false}
+  forward-headers:
+    "true": native
+    "false": none
+  api-docs-enabled: ${API_DOCS_ENABLED:true}
   mail:
     from: ${MAIL_FROM:no-reply@localhost}
   invite:
@@ -72,6 +90,10 @@ app:
     window: ${RATE_LIMIT_WINDOW:1m}
     invite-create: ${RATE_LIMIT_INVITE_CREATE:20}
     invite-accept: ${RATE_LIMIT_INVITE_ACCEPT:10}
+    invite-resend: ${RATE_LIMIT_INVITE_RESEND:20}
+    login: ${RATE_LIMIT_LOGIN:10}
+    signup: ${RATE_LIMIT_SIGNUP:5}
+    signup-window: ${RATE_LIMIT_SIGNUP_WINDOW:1h}
   ai:
     groq:
       api-key: ${GROQ_API_KEY:}

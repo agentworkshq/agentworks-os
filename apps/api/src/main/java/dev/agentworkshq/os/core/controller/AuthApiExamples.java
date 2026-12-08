@@ -53,6 +53,14 @@ final class AuthApiExamples {
             {"status": "error", "message": "Authentication required", "errorCode": "E003",
              "data": null, "path": "/api/auth/me", "timestamp": "2026-09-19T10:15:30Z"}""";
 
+    static final String SIGNUP_LIMITED = """
+            {"status": "error", "message": "Too many requests. Try again later", "errorCode": "E028",
+             "data": null, "path": "/api/auth/signup", "timestamp": "2026-09-19T10:15:30Z"}""";
+
+    static final String LOGIN_LIMITED = """
+            {"status": "error", "message": "Too many requests. Try again later", "errorCode": "E028",
+             "data": null, "path": "/api/auth/login", "timestamp": "2026-09-19T10:15:30Z"}""";
+
     private AuthApiExamples() {
     }
 }

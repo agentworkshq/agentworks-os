@@ -141,6 +141,10 @@ public class InviteController {
             description = "Accepted or revoked, or the address no longer needs this invite",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = InviteApiExamples.CANNOT_RESEND)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Too many requests",
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = InviteApiExamples.RESEND_LIMITED)))
+    @RateLimited(RateLimit.INVITE_RESEND)
     @PostMapping("/{id}/resend")
     public ResponseEntity<ApiResponse<InviteResponse>> resend(@PathVariable Long id) {
         InviteService.Delivery delivery = inviteService.resend(id);

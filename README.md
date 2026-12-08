@@ -59,6 +59,18 @@ lines, without quotes or `export`.
 
 If port 5432 is already in use, set `DB_HOST_PORT` to a free port and use the same port in `DB_URL`.
 
+## Behind a reverse proxy
+
+Set `APP_BASE_URL` to the public address. When it starts with `https`, the session and CSRF cookies are
+marked Secure; `SESSION_COOKIE_SECURE=true` or `false` overrides this.
+
+`TRUST_PROXY_HEADERS` is `false` by default. Set it to `true` only when a trusted proxy sits in front of
+the API and sets `X-Forwarded-For`, `X-Forwarded-Proto` and `Host`; rate limits then count the real client
+address and the request scheme is correct. Keep it `false` otherwise, because anyone who can reach the API
+directly could fake these headers. Only proxies on a local or private network address are trusted.
+
+Set `API_DOCS_ENABLED=false` to switch off the OpenAPI document and Swagger UI.
+
 ## Build and test
 
 ```sh

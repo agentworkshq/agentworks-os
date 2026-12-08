@@ -18,7 +18,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 /**
  * Applies {@link RateLimited}. The check runs before the request body is read, so rejected and
  * invalid requests are counted too. Logged-in callers are told apart by their account, others by the
- * address of the connection.
+ * client address. Login and signup always go by the address.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(RateLimitProperties.class)
@@ -36,7 +36,7 @@ class RateLimitConfig {
             public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
                 if (handler instanceof HandlerMethod method) {
                     RateLimited limited = method.getMethodAnnotation(RateLimited.class);
-                    if (limited != null && !rateLimiter.tryAcquire(limited.value(), caller(request))) {
+                    if (limited != null && !rateLimiter.tryAcquire(limited.value(), caller(limited.value(), request))) {
                         throw new AppException(ErrorMessages.E028);
                     }
                 }
@@ -51,9 +51,10 @@ class RateLimitConfig {
         };
     }
 
-    private static String caller(HttpServletRequest request) {
+    private static String caller(RateLimit limit, HttpServletRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof AuthenticatedUser user) {
+        if (!limit.countsByAddress() && authentication != null
+                && authentication.getPrincipal() instanceof AuthenticatedUser user) {
             return "user " + user.userId();
         }
         return "address " + request.getRemoteAddr();

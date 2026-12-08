@@ -112,6 +112,10 @@ final class InviteApiExamples {
             {"status": "error", "message": "Too many requests. Try again later", "errorCode": "E028",
              "data": null, "path": "/api/invites/accept", "timestamp": "2026-09-19T10:15:30Z"}""";
 
+    static final String RESEND_LIMITED = """
+            {"status": "error", "message": "Too many requests. Try again later", "errorCode": "E028",
+             "data": null, "path": "/api/invites/1/resend", "timestamp": "2026-09-19T10:15:30Z"}""";
+
     private InviteApiExamples() {
     }
 }

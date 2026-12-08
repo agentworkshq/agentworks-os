@@ -1,5 +1,8 @@
 package dev.agentworkshq.os.core;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.web.servlet.ServletContextInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,10 +23,12 @@ import org.springframework.security.web.csrf.CsrfTokenRepository;
  * invite, the health check and the API documentation are public, everything else requires a login.
  */
 @Configuration(proxyBeanMethods = false)
+@EnableConfigurationProperties(WebProperties.class)
 public class SecurityConfig {
 
-    private static final String[] PUBLIC_READ_PATHS = {
-            "/api/actuator/health",
+    private static final String HEALTH_PATH = "/api/actuator/health";
+
+    private static final String[] API_DOCS_PATHS = {
             "/api/v3/api-docs",
             "/api/v3/api-docs/**",
             "/api/v3/api-docs.yaml",
@@ -34,14 +39,22 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityErrorHandler errorHandler,
                                             SecurityContextRepository securityContextRepository,
-                                            CsrfTokenRepository csrfTokenRepository) {
+                                            CsrfTokenRepository csrfTokenRepository,
+                                            @Value("${app.api-docs-enabled}") boolean apiDocsEnabled) {
+        if (!apiDocsEnabled) {
+            http.addFilterBefore(new DisabledApiDocsFilter(errorHandler), CsrfFilter.class);
+        }
         return http
-                .authorizeHttpRequests(requests -> requests
-                        .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login",
+                .authorizeHttpRequests(requests -> {
+                    if (apiDocsEnabled) {
+                        requests.requestMatchers(HttpMethod.GET, API_DOCS_PATHS).permitAll();
+                    }
+                    requests.requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login",
                                 "/api/invites/accept").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/invites/info").permitAll()
-                        .requestMatchers(HttpMethod.GET, PUBLIC_READ_PATHS).permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers(HttpMethod.GET, HEALTH_PATH).permitAll()
+                        .anyRequest().authenticated();
+                })
                 // The web app reads the XSRF-TOKEN cookie and sends it back in the X-XSRF-TOKEN header.
                 .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokenRepository))
                 .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
@@ -66,7 +79,22 @@ public class SecurityConfig {
     }
 
     @Bean
-    CsrfTokenRepository csrfTokenRepository() {
-        return CookieCsrfTokenRepository.withHttpOnlyFalse();
+    CsrfTokenRepository csrfTokenRepository(WebProperties web) {
+        CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        Boolean secure = web.secureCookies();
+        if (secure != null) {
+            repository.setCookieCustomizer(cookie -> cookie.secure(secure));
+        }
+        return repository;
+    }
+
+    @Bean
+    ServletContextInitializer sessionCookieSecurity(WebProperties web) {
+        return servletContext -> {
+            Boolean secure = web.secureCookies();
+            if (secure != null) {
+                servletContext.getSessionCookieConfig().setSecure(secure);
+            }
+        };
     }
 }

@@ -1,5 +1,7 @@
 package dev.agentworkshq.os.core.service;
 
+import dev.agentworkshq.os.core.RateLimit;
+import dev.agentworkshq.os.core.RateLimiter;
 import dev.agentworkshq.os.core.dto.CreateInviteRequest;
 import dev.agentworkshq.os.core.dto.InviteResponse;
 import dev.agentworkshq.os.core.entity.Invite;
@@ -9,6 +11,7 @@ import dev.agentworkshq.os.core.repository.OrgMemberRepository;
 import dev.agentworkshq.os.core.repository.OrganizationRepository;
 import dev.agentworkshq.os.projects.service.TeamLookup;
 import dev.agentworkshq.os.shared.constants.ErrorMessages;
+import dev.agentworkshq.os.shared.exception.AppException;
 import dev.agentworkshq.os.shared.exception.ForbiddenException;
 import dev.agentworkshq.os.shared.exception.ResourceAlreadyExistException;
 import dev.agentworkshq.os.shared.exception.ResourceNotFoundException;
@@ -48,11 +51,13 @@ public class InviteService {
     private final InviteMailer mailer;
     private final InviteProperties properties;
     private final TransactionTemplate transaction;
+    private final RateLimiter rateLimiter;
 
     InviteService(InviteRepository inviteRepository, OrgMemberRepository orgMemberRepository,
                   OrganizationRepository organizationRepository, TeamLookup teamLookup,
                   CurrentUserContext currentUser, ActivityLogger activityLogger, InviteMailer mailer,
-                  InviteProperties properties, PlatformTransactionManager transactionManager) {
+                  InviteProperties properties, PlatformTransactionManager transactionManager,
+                  RateLimiter rateLimiter) {
         this.inviteRepository = inviteRepository;
         this.orgMemberRepository = orgMemberRepository;
         this.organizationRepository = organizationRepository;
@@ -61,6 +66,7 @@ public class InviteService {
         this.activityLogger = activityLogger;
         this.mailer = mailer;
         this.properties = properties;
+        this.rateLimiter = rateLimiter;
         this.transaction = new TransactionTemplate(transactionManager);
     }
 
@@ -142,6 +148,12 @@ public class InviteService {
                 .ifPresent(other -> {
                     throw new ResourceAlreadyExistException(ErrorMessages.E021);
                 });
+        // Checked last and only for an invite of the caller's organization, so that refused requests
+        // do not start the pause. The creation time keeps invites apart that were given the same id.
+        if (!rateLimiter.tryAcquire(RateLimit.INVITE_RESEND_COOLDOWN,
+                "invite " + invite.getId() + " " + invite.getCreatedOn())) {
+            throw new AppException(ErrorMessages.E028);
+        }
         Instant now = now();
         String token = issueToken(invite, now);
         try {

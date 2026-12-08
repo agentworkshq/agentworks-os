@@ -168,6 +168,22 @@ class InviteApiTest {
     }
 
     @Test
+    void lineBreaksInTheOrganizationNameAddNoHeadersOrLinesToTheMail() throws Exception {
+        jdbc.update("UPDATE organizations SET name = ?",
+                "Acme\r\nBcc: spy@example.com\u2028Click\u0007here " + "x".repeat(40));
+
+        invite(admin, "sam@example.com", "MEMBER", null).andExpect(status().isCreated());
+
+        assertThat(MAIL_SERVER.getReceivedMessages()).hasSize(1);
+        MimeMessage mail = MAIL_SERVER.getReceivedMessages()[0];
+        String name = "Acme Bcc: spy@example.com Click here " + "x".repeat(40);
+        assertThat(mail.getSubject()).isEqualTo("Invitation to join " + name);
+        assertThat(mail.getHeader("Bcc")).isNull();
+        assertThat(parts(mail, "text/plain").getFirst()).contains("join " + name + " on AgentWorks OS");
+        assertThat(parts(mail, "text/html").getFirst()).contains("<strong>" + name + "</strong>");
+    }
+
+    @Test
     void aMailFailureKeepsTheInviteAndIsReported(CapturedOutput output) throws Exception {
         doThrow(new MailSendException("refused for sam@example.com"))
                 .when(mailSender).send(any(MimeMessage.class));

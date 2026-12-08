@@ -75,8 +75,8 @@ class InviteMailer {
     boolean send(InviteMail mail) {
         String link = acceptUrl + mail.token();
         String expiry = EXPIRY_FORMAT.format(mail.expiresAt());
-        // Line breaks in a name must not end up in a mail header.
-        String orgName = mail.orgName().replaceAll("\\p{Cntrl}+", " ");
+        // A name must not add mail headers or lines of its own.
+        String orgName = MailText.singleLine(mail.orgName());
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());

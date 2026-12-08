@@ -6,7 +6,7 @@ final class MemberApiExamples {
     static final String MEMBER_LIST = """
             {"status": "success", "message": "Members retrieved successfully",
              "data": [{"userId": 1, "name": "Jane Doe", "email": "jane@example.com", "role": "ADMIN",
-                       "active": true}],
+                       "active": true, "owner": true}],
              "metadata": {"currentPage": 0, "pageSize": 10, "totalPages": 1, "totalItems": 1},
              "timestamp": "2026-09-19T10:15:30Z"}""";
 
@@ -21,7 +21,8 @@ final class MemberApiExamples {
 
     static final String MEMBER = """
             {"status": "success", "message": "Member updated successfully",
-             "data": {"userId": 4, "name": "Sam Lee", "email": "sam@example.com", "role": "LEAD", "active": true},
+             "data": {"userId": 4, "name": "Sam Lee", "email": "sam@example.com", "role": "LEAD", "active": true,
+                      "owner": false},
              "timestamp": "2026-09-19T10:15:30Z"}""";
 
     static final String INVALID_BODY = """
