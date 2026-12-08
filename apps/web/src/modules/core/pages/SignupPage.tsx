@@ -4,10 +4,12 @@ import { AuthCard } from '@/components/AuthCard'
 import { AuthLayout } from '@/components/AuthLayout'
 import { FormAlert } from '@/components/FormAlert'
 import { FormField } from '@/components/FormField'
+import { LoadingScreen } from '@/components/LoadingScreen'
 import { StatusBadge } from '@/components/StatusBadge'
 import { SubmitButton } from '@/components/SubmitButton'
+import { Button } from '@/components/ui/button'
 import { toFormErrors } from '@/lib/formErrors'
-import { useSignup } from '../auth'
+import { usePublicConfig, useSignup } from '../auth'
 
 const labels = {
   name: 'Name',
@@ -17,6 +19,27 @@ const labels = {
 }
 
 export function SignupPage() {
+  const config = usePublicConfig()
+
+  if (config.isPending) return <LoadingScreen />
+  // Without an answer the form is shown: the API refuses a signup that is not allowed.
+  if (config.data?.signupEnabled === false) return <SignupDisabled />
+  return <SignupForm />
+}
+
+function SignupDisabled() {
+  return (
+    <AuthLayout>
+      <AuthCard title="Signup is disabled" subtitle="Signup is disabled on this server. Ask an admin for an invite.">
+        <Button asChild size="lg" className="w-full">
+          <Link to="/login">Go to login</Link>
+        </Button>
+      </AuthCard>
+    </AuthLayout>
+  )
+}
+
+function SignupForm() {
   const [values, setValues] = useState({ name: '', email: '', password: '', orgName: '' })
   const signup = useSignup()
   const errors = toFormErrors(signup.error, labels)

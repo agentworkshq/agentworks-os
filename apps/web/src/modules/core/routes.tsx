@@ -19,12 +19,11 @@ export const coreRoutes = (workspacePages: RouteObject[]): RouteObject[] => [
       { path: '/login', element: <LoginPage /> },
       { path: '/signup', element: <SignupPage /> },
       { path: '/forgot-password', element: <ForgotPasswordPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> },
     ],
   },
   // Open to everyone: the page itself decides what a visitor can do with the link.
   { path: '/invite/accept', element: <AcceptInvitePage /> },
-  // Also open to someone logged in, who may follow the link from their mail.
-  { path: '/reset-password', element: <ResetPasswordPage /> },
   {
     element: <ProtectedRoute />,
     children: [

@@ -1,5 +1,5 @@
 import { CircleAlert, Eye, EyeOff } from 'lucide-react'
-import { type ComponentProps, useId, useState } from 'react'
+import { type ComponentProps, type ReactNode, useId, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -10,6 +10,8 @@ type FormFieldProps = Omit<ComponentProps<typeof Input>, 'id' | 'value' | 'onCha
   value: string
   onValueChange: (value: string) => void
   hint?: string
+  /** A link or button shown at the end of the label row. */
+  action?: ReactNode
   /** Message shown under the field. */
   error?: string
   /** Marks the field as wrong when the message is shown elsewhere. */
@@ -24,6 +26,7 @@ export function FormField({
   value,
   onValueChange,
   hint,
+  action,
   error,
   invalid,
   multiline,
@@ -57,6 +60,7 @@ export function FormField({
             {sideNote}
           </span>
         )}
+        {action}
       </div>
       <div className="relative">
         {multiline ? (
@@ -87,7 +91,7 @@ export function FormField({
             <button
               type="button"
               onClick={() => setRevealed((current) => !current)}
-              aria-label={revealed ? 'Hide password' : 'Show password'}
+              aria-label={`${revealed ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
               className="rounded-sm p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               {revealed ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}

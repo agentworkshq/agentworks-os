@@ -33,6 +33,12 @@ export async function signUp(input: SignupInput) {
   return (await apiRequest<CurrentUser>('/api/auth/signup', { method: 'POST', body: input })).data
 }
 
+export type PublicConfig = { signupEnabled: boolean }
+
+export async function fetchPublicConfig(signal?: AbortSignal) {
+  return (await apiRequest<PublicConfig>('/api/public/config', { signal })).data
+}
+
 /** Succeeds whether or not an account has the address. */
 export async function requestPasswordReset(email: string) {
   await apiRequest<void>('/api/auth/forgot-password', { method: 'POST', body: { email } })

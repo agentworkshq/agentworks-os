@@ -4,6 +4,7 @@ import { ApiException } from '@/lib/api'
 import {
   type CurrentUser,
   fetchCurrentUser,
+  fetchPublicConfig,
   logIn,
   logOut,
   requestPasswordReset,
@@ -28,6 +29,16 @@ export function useCurrentUser() {
     },
     staleTime: 60_000,
     retry: false,
+  })
+}
+
+/** Server settings, which do not change while the app is open. */
+export function usePublicConfig() {
+  return useQuery({
+    queryKey: ['public', 'config'],
+    queryFn: ({ signal }) => fetchPublicConfig(signal),
+    staleTime: Infinity,
+    gcTime: Infinity,
   })
 }
 
@@ -74,12 +85,7 @@ export function useForgotPassword() {
 }
 
 export function useResetPassword() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: resetPassword,
-    // A new password ends the account's sessions, which may include this browser's.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: currentUserKey }),
-  })
+  return useMutation({ mutationFn: resetPassword })
 }
 
 export function useLogout() {
@@ -96,7 +102,7 @@ export function useLogout() {
     onSuccess: async () => {
       await storeCurrentUser(queryClient, null)
       // Nothing loaded for this user may be shown to the next one.
-      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== currentUserKey[0] })
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== currentUserKey[0] && query.queryKey[0] !== 'public' })
     },
   })
 }
