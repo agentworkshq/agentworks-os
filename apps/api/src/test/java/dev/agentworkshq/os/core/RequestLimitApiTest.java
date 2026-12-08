@@ -101,11 +101,11 @@ class RequestLimitApiTest extends ApiTestSupport {
         String path = "/api/auth/reset-password";
         String json = body("token", "unknown", "password", PASSWORD);
         for (int i = 0; i < 2; i++) {
-            assertError(postFrom("10.6.0.1", path, new MockHttpSession(), json), 404, "E034", path);
+            assertError(postFrom("10.6.0.1", path, new MockHttpSession(), json), 400, "E034", path);
         }
 
         assertError(postFrom("10.6.0.1", path, new MockHttpSession(), json), 429, "E028", path);
-        assertError(postFrom("10.6.0.2", path, new MockHttpSession(), json), 404, "E034", path);
+        assertError(postFrom("10.6.0.2", path, new MockHttpSession(), json), 400, "E034", path);
     }
 
     private ResultActions forgotFrom(String address, String email) throws Exception {

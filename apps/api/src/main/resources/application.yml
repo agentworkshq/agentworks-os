@@ -82,6 +82,7 @@ app:
     "true": native
     "false": none
   api-docs-enabled: ${API_DOCS_ENABLED:true}
+  signup-enabled: ${SIGNUP_ENABLED:true}
   mail:
     from: ${MAIL_FROM:no-reply@localhost}
   invite:

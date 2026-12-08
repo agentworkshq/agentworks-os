@@ -9,7 +9,9 @@ import dev.agentworkshq.os.core.repository.OrgMemberRepository;
 import dev.agentworkshq.os.core.repository.OrganizationRepository;
 import dev.agentworkshq.os.core.repository.UserRepository;
 import dev.agentworkshq.os.shared.constants.ErrorMessages;
+import dev.agentworkshq.os.shared.exception.ForbiddenException;
 import dev.agentworkshq.os.shared.exception.ResourceAlreadyExistException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,21 +26,30 @@ public class SignupService {
     private final SlugGenerator slugGenerator;
     private final ActivityLogService activityLog;
     private final PasswordEncoder passwordEncoder;
+    private final boolean signupEnabled;
 
     SignupService(UserRepository userRepository, OrganizationRepository organizationRepository,
                   OrgMemberRepository orgMemberRepository, SlugGenerator slugGenerator,
-                  ActivityLogService activityLog, PasswordEncoder passwordEncoder) {
+                  ActivityLogService activityLog, PasswordEncoder passwordEncoder,
+                  @Value("${app.signup-enabled}") boolean signupEnabled) {
         this.userRepository = userRepository;
         this.organizationRepository = organizationRepository;
         this.orgMemberRepository = orgMemberRepository;
         this.slugGenerator = slugGenerator;
         this.activityLog = activityLog;
         this.passwordEncoder = passwordEncoder;
+        this.signupEnabled = signupEnabled;
     }
 
-    /** Creates the user, their organization and the administrator membership, all or nothing. */
+    /**
+     * Creates the user, their organization and the administrator membership, all or nothing. Refused
+     * while signup is disabled, which does not affect accounts created through an invite.
+     */
     @Transactional
     public MeResponse signUp(SignupRequest request) {
+        if (!signupEnabled) {
+            throw new ForbiddenException(ErrorMessages.E035);
+        }
         User user = createUser(request.name(), request.email(), request.password());
         Organization organization = createOrganization(request.orgName().strip(), user);
 

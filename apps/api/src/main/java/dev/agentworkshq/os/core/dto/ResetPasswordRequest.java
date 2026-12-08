@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record ResetPasswordRequest(
-        @NotBlank @Size(max = 100) String token,
+        @NotBlank String token,
         @NotBlank @Size(min = 8, message = "must be at least 8 characters") @MaxBytes(72) String password
 ) {
 

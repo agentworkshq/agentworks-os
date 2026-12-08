@@ -44,7 +44,8 @@ public enum ErrorMessages {
     E031(HttpStatus.CONFLICT, "The organization must keep at least one active administrator"),
     E032(HttpStatus.CONFLICT, "The organization owner cannot be demoted, deactivated or removed"),
     E033(HttpStatus.CONFLICT, "You cannot deactivate or remove yourself"),
-    E034(HttpStatus.NOT_FOUND, "Password reset link is invalid or no longer available");
+    E034(HttpStatus.BAD_REQUEST, "Password reset link is invalid or no longer available"),
+    E035(HttpStatus.FORBIDDEN, "Signup is disabled");
 
     private final HttpStatus httpStatus;
     private final String message;

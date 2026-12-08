@@ -56,9 +56,11 @@ public class AuthController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid input",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = AuthApiExamples.VALIDATION_FAILED)))
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "CSRF token missing",
-            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
-                    value = AuthApiExamples.SIGNUP_FORBIDDEN)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403",
+            description = "CSRF token missing, or signup disabled",
+            content = @Content(mediaType = JSON, examples = {
+                    @ExampleObject(name = "csrf", value = AuthApiExamples.SIGNUP_FORBIDDEN),
+                    @ExampleObject(name = "disabled", value = AuthApiExamples.SIGNUP_DISABLED)}))
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "Email already used",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = AuthApiExamples.EMAIL_TAKEN)))
@@ -125,15 +127,14 @@ public class AuthController {
     @Operation(summary = "Set a new password with the token from the reset link")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204", description = "Password changed",
             content = @Content)
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid input",
-            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
-                    value = AuthApiExamples.RESET_INVALID)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400",
+            description = "Invalid input, or a link that does not work",
+            content = @Content(mediaType = JSON, examples = {
+                    @ExampleObject(name = "input", value = AuthApiExamples.RESET_INVALID),
+                    @ExampleObject(name = "link", value = AuthApiExamples.RESET_UNKNOWN)}))
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "CSRF token missing",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = AuthApiExamples.RESET_FORBIDDEN)))
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Unknown, used or expired link",
-            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
-                    value = AuthApiExamples.RESET_UNKNOWN)))
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "Too many requests",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = AuthApiExamples.RESET_LIMITED)))

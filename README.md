@@ -59,6 +59,11 @@ lines, without quotes or `export`.
 
 If port 5432 is already in use, set `DB_HOST_PORT` to a free port and use the same port in `DB_URL`.
 
+Set `SIGNUP_ENABLED=false` to stop new signups. People who are invited can still create their account.
+
+Password reset sends a link by mail, so it needs the SMTP settings and `APP_BASE_URL`. The link works once
+and expires after `PASSWORD_RESET_EXPIRY_MINUTES` (default 60).
+
 ## Behind a reverse proxy
 
 Set `APP_BASE_URL` to the public address. When it starts with `https`, the session and CSRF cookies are

@@ -22,7 +22,7 @@ import org.springframework.security.web.csrf.CsrfTokenRepository;
 
 /**
  * Session based security for a single page application. Signup, login, password reset, looking up and
- * accepting an invite, the health check and the API documentation are public, everything else requires
+ * accepting an invite, the public settings, the health check and the API documentation are public, everything else requires
  * a login.
  */
 @Configuration(proxyBeanMethods = false)
@@ -57,7 +57,7 @@ public class SecurityConfig {
                     requests.requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login",
                                 "/api/auth/forgot-password", "/api/auth/reset-password",
                                 "/api/invites/accept").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/invites/info").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/invites/info", "/api/public/config").permitAll()
                         .requestMatchers(HttpMethod.GET, HEALTH_PATH).permitAll()
                         .anyRequest().authenticated();
                 })

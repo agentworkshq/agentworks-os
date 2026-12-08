@@ -93,6 +93,10 @@ final class AuthApiExamples {
             {"status": "error", "message": "Too many requests. Try again later", "errorCode": "E028",
              "data": null, "path": "/api/auth/reset-password", "timestamp": "2026-09-19T10:15:30Z"}""";
 
+    static final String SIGNUP_DISABLED = """
+            {"status": "error", "message": "Signup is disabled", "errorCode": "E035",
+             "data": null, "path": "/api/auth/signup", "timestamp": "2026-09-19T10:15:30Z"}""";
+
     private AuthApiExamples() {
     }
 }

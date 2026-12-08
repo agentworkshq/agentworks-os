@@ -12,7 +12,6 @@ import dev.agentworkshq.os.core.repository.PasswordResetTokenRepository;
 import dev.agentworkshq.os.core.repository.UserRepository;
 import dev.agentworkshq.os.shared.constants.ErrorMessages;
 import dev.agentworkshq.os.shared.exception.AppException;
-import dev.agentworkshq.os.shared.exception.ResourceNotFoundException;
 import jakarta.annotation.PreDestroy;
 import java.time.Duration;
 import java.time.Instant;
@@ -90,12 +89,12 @@ public class PasswordResetService {
         PasswordResetToken token = tokenRepository.lockByTokenHash(InviteTokens.hash(request.token()))
                 .filter(found -> found.getUsedAt() == null && found.getExpiresAt().isAfter(now))
                 .filter(found -> found.getUser().isActive())
-                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E034));
+                .orElseThrow(() -> new AppException(ErrorMessages.E034));
         User user = token.getUser();
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         user.setPasswordVersion(user.getPasswordVersion() + 1);
         token.setUsedAt(now);
-        record(user, CoreActivityAction.PASSWORD_RESET);
+        record(user, CoreActivityAction.PASSWORD_RESET_COMPLETED);
     }
 
     @PreDestroy

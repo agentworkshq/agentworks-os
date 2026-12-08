@@ -11,6 +11,15 @@ import com.icegreen.greenmail.util.ServerSetup;
 import dev.agentworkshq.os.ApiTestSupport;
 import dev.agentworkshq.os.TestcontainersConfiguration;
 import jakarta.mail.internet.MimeMessage;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,18 +73,63 @@ class PasswordResetApiTest extends ApiTestSupport {
     @Test
     void theMailedLinkSetsANewPasswordOnceAndEndsEarlierSessions(CapturedOutput output) throws Exception {
         String token = requestToken("Jane@Example.com");
+        String hash = jdbc.queryForObject("SELECT token_hash FROM password_reset_tokens", String.class);
+        assertThat(hash).isEqualTo(HexFormat.of().formatHex(
+                MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8))));
 
-        reset(token, NEW_PASSWORD).andExpect(status().isNoContent());
+        ResultActions changed = reset(token, NEW_PASSWORD).andExpect(status().isNoContent());
+        assertThat(changed.andReturn().getResponse().getContentAsString()).isEmpty();
 
-        assertThat(jdbc.queryForObject("SELECT token_hash FROM password_reset_tokens", String.class))
-                .isNotEqualTo(token);
         read(session, "/api/auth/me").andExpect(status().isUnauthorized());
         assertThat(session.isInvalid()).isTrue();
         assertError(logInWith(PASSWORD), 401, "E010", "/api/auth/login");
         logInWith(NEW_PASSWORD).andExpect(status().isOk());
-        assertError(reset(token, "a-third-long-password"), 404, "E034", RESET);
-        assertThat(actions()).contains("PASSWORD_RESET_REQUESTED", "PASSWORD_RESET");
-        assertThat(output).doesNotContain(token, NEW_PASSWORD);
+        assertError(reset(token, "a-third-long-password"), 400, "E034", RESET);
+        assertThat(actions()).contains("PASSWORD_RESET_REQUESTED", "PASSWORD_RESET_COMPLETED");
+        assertThat(output.toString().toLowerCase())
+                .doesNotContain(token.toLowerCase(), hash, NEW_PASSWORD, "jane@example.com");
+    }
+
+    @Test
+    void knownAndUnknownAddressesGetTheSameAnswer() throws Exception {
+        assertThat(withoutTime(forgot("jane@example.com").andExpect(status().isOk())))
+                .isEqualTo(withoutTime(forgot("nobody@example.com").andExpect(status().isOk())))
+                .doesNotContain("jane", "token");
+        assertThat(MAIL_SERVER.waitForIncomingEmail(5000, 1)).isTrue();
+    }
+
+    @Test
+    void unknownUsedAndExpiredLinksGetTheSameError() throws Exception {
+        String used = requestToken("jane@example.com");
+        reset(used, NEW_PASSWORD).andExpect(status().isNoContent());
+        MAIL_SERVER.purgeEmailFromAllMailboxes();
+        String expired = requestToken("jane@example.com");
+        jdbc.update("UPDATE password_reset_tokens SET expires_at = now() - INTERVAL '1 minute' "
+                + "WHERE used_at IS NULL");
+
+        String unknown = withoutTime(reset("x".repeat(200), NEW_PASSWORD).andExpect(status().isBadRequest()));
+
+        assertThat(withoutTime(reset(used, NEW_PASSWORD))).isEqualTo(unknown);
+        assertThat(withoutTime(reset(expired, NEW_PASSWORD))).isEqualTo(unknown);
+    }
+
+    @Test
+    void twoSimultaneousRequestsCannotBothUseALink() throws Exception {
+        String token = requestToken("jane@example.com");
+        CountDownLatch start = new CountDownLatch(1);
+        Callable<Integer> attempt = () -> {
+            start.await();
+            return reset(token, NEW_PASSWORD).andReturn().getResponse().getStatus();
+        };
+
+        try (ExecutorService callers = Executors.newFixedThreadPool(2)) {
+            Future<Integer> first = callers.submit(attempt);
+            Future<Integer> second = callers.submit(attempt);
+            start.countDown();
+
+            assertThat(List.of(first.get(), second.get())).containsExactlyInAnyOrder(204, 400);
+        }
+        assertThat(jdbc.queryForObject("SELECT password_version FROM users", Integer.class)).isOne();
     }
 
     @Test
@@ -108,9 +162,9 @@ class PasswordResetApiTest extends ApiTestSupport {
         MAIL_SERVER.purgeEmailFromAllMailboxes();
         String second = requestToken("jane@example.com");
 
-        assertError(reset(first, NEW_PASSWORD), 404, "E034", RESET);
+        assertError(reset(first, NEW_PASSWORD), 400, "E034", RESET);
         jdbc.update("UPDATE password_reset_tokens SET expires_at = now() - INTERVAL '1 minute'");
-        assertError(reset(second, NEW_PASSWORD), 404, "E034", RESET);
+        assertError(reset(second, NEW_PASSWORD), 400, "E034", RESET);
 
         logInWith(PASSWORD).andExpect(status().isOk());
     }
@@ -134,6 +188,10 @@ class PasswordResetApiTest extends ApiTestSupport {
         assertThat(mail.getSubject()).isEqualTo("Reset your AgentWorks OS password");
         assertThat(mail.getHeader("Bcc")).isNull();
         assertThat(GreenMailUtil.getBody(mail)).contains("Hello Jane Bcc: spy@example.com Doe,");
+    }
+
+    private static String withoutTime(ResultActions result) throws Exception {
+        return result.andReturn().getResponse().getContentAsString().replaceAll("\"timestamp\":\"[^\"]+\"", "");
     }
 
     private String requestToken(String email) throws Exception {
