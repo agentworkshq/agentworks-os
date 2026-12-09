@@ -1,31 +1,57 @@
 # AgentWorks OS
 
-Open-source, self-hosted operating system for founders and small startups.
-Modular monolith: React + Spring Boot. Module 1: Projects.
+AgentWorks OS is an open-source, self-hosted suite of business tools for founders and small startups. It is a modular monolith: a Spring Boot API with a PostgreSQL database, and a React web app. You run it on your own server and keep your data there.
+
+Version 0.1.0 contains the first module, Projects, together with the core features every module shares: accounts, organizations, members and roles.
 
 By AgentWorks HQ (https://agentworkshq.dev). Licensed under Apache-2.0.
 
-## Run the full stack
+## Features in v0.1.0
 
-`docker compose up --build` builds and starts PostgreSQL, Mailpit, the API and the web app. It runs the
-API with the production profile, so a strong database password is required.
+- **Organizations.** Signing up creates an organization and makes the new account its administrator. A person belongs to one organization at a time.
+- **Signup switch.** `SIGNUP_ENABLED=false` closes public signup. People who have an invite can still create their account.
+- **Products.** Administrators create, edit and delete products.
+- **Teams.** Each product has teams with a description, an optional lead and a list of members. Administrators manage every team; a team lead manages the members of the team they lead.
+- **Invites.** Administrators invite people by email with a role. Invites can be sent again or revoked, and expire after `INVITE_EXPIRY_DAYS`.
+- **Members and roles.** The roles are administrator, lead and member. Administrators change roles and can deactivate, reactivate or remove members. The owner of an organization and the last administrator cannot be demoted or removed.
+- **Dashboard.** Shows the number of products, teams, active members and pending invites.
+- **Activity log.** Records sign-ins, invites, role changes and membership changes. Only administrators can read it.
+- **Password reset.** A reset link is sent by email; it works once and expires after `PASSWORD_RESET_EXPIRY_MINUTES`.
+- **Rate limits** on signup, login, invites and password reset, configurable per variable.
 
-```sh
-cp .env.example .env
-# edit .env: set DB_PASSWORD to a strong value (the placeholder "agentworks" is refused)
-docker compose up --build
-```
+## Quick start
 
-Open http://localhost:3000. Mail sent by the API appears in Mailpit at http://localhost:8025. Only the web
-port and the Mailpit UI are published, on the loopback interface; PostgreSQL and the API are reachable only
-inside the Docker network.
+You need Docker with Docker Compose.
 
-The first start can take a few minutes: the images are built and the API runs its database migrations.
-The web app starts once the API reports healthy, so wait for `docker compose ps` to show every service as
-healthy.
+1. Clone the repository and change into its folder:
 
-The API refuses to start when `DB_URL`, `DB_USER`, `DB_PASSWORD` or `APP_BASE_URL` is missing, or when the
-password is the placeholder. Compose supplies the other values itself.
+   ```sh
+   git clone https://github.com/agentworkshq/agentworks-os.git
+   cd agentworks-os
+   ```
+
+2. Copy the example settings:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+3. Open `.env` and set `DB_PASSWORD` to a strong value. The API refuses the placeholder `agentworks`, and it refuses `DB_PASSWORD` left out.
+4. Build and start everything:
+
+   ```sh
+   docker compose up --build
+   ```
+
+5. Open http://localhost:3000 and choose "Create a workspace" to create the first account. It becomes the administrator of a new organization.
+
+Mail sent by the application (invites, password reset) is caught by Mailpit and can be read at http://localhost:8025. To send real mail, set the `SMTP_*` and `MAIL_FROM` variables.
+
+The first start can take a few minutes: the images are built and the API runs its database migrations. The web app starts once the API reports healthy, so wait for `docker compose ps` to show every service as healthy.
+
+Only the web port (3000) and the Mailpit UI (8025) are published, on the loopback interface. PostgreSQL and the API are reachable only inside the Docker network. The database is kept in the named volume `postgres-data`.
+
+The stack runs the API with the production profile. The API refuses to start when `DB_URL`, `DB_USER`, `DB_PASSWORD` or `APP_BASE_URL` is missing, or when the password is the placeholder. Compose supplies `DB_URL` and the other values it needs itself.
 
 ## Run locally for development
 
@@ -41,8 +67,7 @@ password is the placeholder. Compose supplies the other values itself.
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-This starts only PostgreSQL and Mailpit, published on the loopback interface (ports 5432, 1025 and 8025).
-Mail sent by the API appears in Mailpit at http://localhost:8025.
+This starts only PostgreSQL and Mailpit, published on the loopback interface (ports 5432, 1025 and 8025). Mail sent by the API appears in Mailpit at http://localhost:8025.
 
 ### 2. Start the API
 
@@ -50,10 +75,9 @@ Mail sent by the API appears in Mailpit at http://localhost:8025.
 mvn -f apps/api spring-boot:run
 ```
 
-A `.env` file in the repository root is picked up automatically; see [Configuration](#configuration).
-Without one, the local defaults apply.
+A `.env` file in the repository root is picked up automatically; see [Configuration](#configuration). Without one, the local defaults apply.
 
-The API listens on http://localhost:8080. Check it at http://localhost:8080/api/actuator/health.
+The API listens on http://localhost:8080. Check it at http://localhost:8080/api/actuator/health. With the default `API_DOCS_ENABLED=true`, the Swagger UI is at http://localhost:8080/api/swagger-ui.html.
 
 ### 3. Start the web app
 
@@ -69,58 +93,142 @@ Open http://localhost:5173. The home page shows the API status. Requests to `/ap
 
 ### Demo data
 
-To try the app with sample data, run the API locally with the `demo` profile and a password for the demo
-users (8 to 72 characters):
+To try the app with sample data, run the API locally with the `demo` profile and a password for the demo users (8 to 72 characters):
 
 ```sh
 SPRING_PROFILES_ACTIVE=demo DEMO_PASSWORD='choose-a-password' mvn -f apps/api spring-boot:run
 ```
 
-On start it creates the organization "Demo Organization" with one admin, one product, two teams and three
-more members; it does nothing if they exist already. Log in as `admin@demo.example` with the password you
-set. The other users are `dana@demo.example`, `sam@demo.example` and `riley@demo.example`.
+In PowerShell, set the variables first: `$env:SPRING_PROFILES_ACTIVE='demo'; $env:DEMO_PASSWORD='choose-a-password'; mvn -f apps/api spring-boot:run`.
 
-The demo profile cannot be used in production: the full stack (`docker compose up --build`) always runs
-the production profile, and the API refuses to start when both profiles are active.
+On start it creates the organization "Demo Organization" with one admin, one product, two teams and three more members; it does nothing if they exist already. Log in as `admin@demo.example` with the password you set. The other users are `dana@demo.example`, `sam@demo.example` and `riley@demo.example`.
+
+The demo profile cannot be used in production: the full stack (`docker compose up --build`) always runs the production profile, and the API refuses to start when both profiles are active.
 
 ## Configuration
 
-The defaults work for local development without any setup. [.env.example](.env.example) lists every variable.
-
-`.env.example` is written for the full stack. When you run the API outside Docker, set `SMTP_HOST=localhost`, `APP_BASE_URL=http://localhost:5173` and `API_DOCS_ENABLED=true` if you want the local values.
-
-To override them, create a `.env` file in the repository root:
+Everything is configured with environment variables. [.env.example](.env.example) lists them in groups with a comment for each. To use it, create a `.env` file in the repository root:
 
 ```sh
 cp .env.example .env
 ```
 
-Docker Compose reads it, and so does the API when it is started from `apps/api`, as the command above
-does. Environment variables set in the shell take precedence over the file. Write plain `KEY=value`
-lines, without quotes or `export`.
+Docker Compose reads the file, and so does the API when it is started from `apps/api`, as in the commands above. Environment variables set in the shell take precedence over the file. Write plain `KEY=value` lines, without quotes or `export`.
 
-If port 5432 is already in use, set `DB_HOST_PORT` to a free port and use the same port in `DB_URL`.
+`.env.example` is written for the full stack. When you run the API outside Docker, set `SMTP_HOST=localhost`, `APP_BASE_URL=http://localhost:5173` and, if you want the Swagger UI, `API_DOCS_ENABLED=true`.
 
-Set `SIGNUP_ENABLED=false` to stop new signups. People who are invited can still create their account.
+Defaults in the table are those of the API when the variable is not set. Where Docker Compose uses a different value, it is noted.
 
-Password reset sends a link by mail, so it needs the SMTP settings and `APP_BASE_URL`. The link works once
-and expires after `PASSWORD_RESET_EXPIRY_MINUTES` (default 60).
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `SPRING_PROFILES_ACTIVE` | none (Compose: `prod`) | Active profile. `prod` checks the required settings at startup; `demo` seeds sample data and is refused together with `prod`. |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/agentworks` | JDBC URL of PostgreSQL. Compose sets it to the `postgres` service. Required with `prod`. |
+| `DB_USER` | `agentworks` | Database user, for the API and the PostgreSQL container. Required with `prod`. |
+| `DB_PASSWORD` | `agentworks` (local development only) | Database password. Required with `prod`, where the placeholder `agentworks` is refused. |
+| `DB_HOST_PORT` | `5432` | Host port of PostgreSQL in `docker-compose.dev.yml`. If you change it, change the port in `DB_URL` too. |
+| `APP_BASE_URL` | `http://localhost:5173` (Compose: `http://localhost:3000`) | Public address of the web app. Used in links in emails and to decide whether cookies are Secure. Required with `prod`. |
+| `WEB_HOST_PORT` | `3000` | Host port of the web app in Compose. |
+| `MAILPIT_HOST_PORT` | `8025` | Host port of the Mailpit UI. |
+| `SESSION_COOKIE_SECURE` | empty | `true` or `false` marks the session and CSRF cookies Secure or not. Empty means Secure when `APP_BASE_URL` starts with `https`. |
+| `TRUST_PROXY_HEADERS` | `false` (Compose: `true` for the API) | Take the client address, scheme and host from `X-Forwarded-*` headers of a proxy on a private or local address. See [Behind a reverse proxy](#behind-a-reverse-proxy). |
+| `API_DOCS_ENABLED` | `true` (Compose: `false`) | Serves the OpenAPI document and Swagger UI. |
+| `SIGNUP_ENABLED` | `true` | `false` closes public signup; invited people can still create their account. |
+| `INVITE_EXPIRY_DAYS` | `7` | Days an invite link works. |
+| `PASSWORD_RESET_EXPIRY_MINUTES` | `60` | Minutes a password reset link works. |
+| `SMTP_HOST` | `localhost` (Compose: `mailpit`) | SMTP server host. |
+| `SMTP_PORT` | `1025` | SMTP server port. |
+| `SMTP_USER` | empty | SMTP user name; empty for Mailpit. |
+| `SMTP_PASS` | empty | SMTP password; empty for Mailpit. |
+| `MAIL_FROM` | `no-reply@localhost` | Sender address of outgoing mail. |
+| `RATE_LIMIT_WINDOW` | `1m` | Length of the standard rate limit window, for example `30s`, `1m` or `1h`. |
+| `RATE_LIMIT_INVITE_CREATE` | `20` | Invites one administrator may create per window. |
+| `RATE_LIMIT_INVITE_ACCEPT` | `10` | Attempts to accept an invite per client address and window. |
+| `RATE_LIMIT_INVITE_RESEND` | `20` | Invites one administrator may send again per window. One invite is also sent again at most once a minute. |
+| `RATE_LIMIT_LOGIN` | `10` | Login attempts per client address, and per email address, per window. |
+| `RATE_LIMIT_SIGNUP` | `5` | Signup attempts per client address within the signup window. |
+| `RATE_LIMIT_SIGNUP_WINDOW` | `1h` | Length of the signup window. |
+| `RATE_LIMIT_FORGOT_PASSWORD` | `5` | Reset link requests per client address, and per email address, within the forgot-password window. |
+| `RATE_LIMIT_FORGOT_PASSWORD_WINDOW` | `1h` | Length of the forgot-password window. |
+| `RATE_LIMIT_RESET_PASSWORD` | `10` | Attempts to set a new password per client address and window. |
+| `DEMO_PASSWORD` | empty | Password of the demo users. Required with the `demo` profile. |
+| `GROQ_API_KEY` | empty | Reserved for the planned AI features. It has no effect in v0.1.0. |
+| `GROQ_MODEL` | empty | Reserved for the planned AI features. It has no effect in v0.1.0. |
 
 ## Behind a reverse proxy
 
-Set `APP_BASE_URL` to the public address. When it starts with `https`, the session and CSRF cookies are
-marked Secure; `SESSION_COOKIE_SECURE=true` or `false` overrides this.
+In the full stack, the web container (nginx) serves the app, forwards `/api` to the API and sets `Host`, `X-Forwarded-For` and `X-Forwarded-Proto`. It speaks plain HTTP. To serve the app over HTTPS, put a reverse proxy that terminates TLS in front of it and forward to the web port, for example `http://127.0.0.1:3000`; that port is published on the loopback interface only.
 
-`TRUST_PROXY_HEADERS` is `false` by default. Set it to `true` only when a trusted proxy sits in front of
-the API and sets `X-Forwarded-For`, `X-Forwarded-Proto` and `Host`; rate limits then count the real client
-address and the request scheme is correct. Keep it `false` otherwise, because anyone who can reach the API
-directly could fake these headers. Only proxies on a local or private network address are trusted.
+- **Public address.** Set `APP_BASE_URL` to the public address, for example `https://os.example.com`, before you start the stack. Links in emails use it.
+- **Secure cookies.** When `APP_BASE_URL` starts with `https`, the session and CSRF cookies are marked Secure. `SESSION_COOKIE_SECURE=true` or `false` overrides this.
+- **Forwarded headers.** `TRUST_PROXY_HEADERS` is `false` by default. Set it to `true` only when a trusted proxy sits in front of the API and sets `X-Forwarded-For`, `X-Forwarded-Proto` and `Host`; rate limits then count the real client address and the request scheme is correct. Keep it `false` otherwise, because anyone who can reach the API directly could fake these headers. Only proxies on a local or private network address are trusted. Compose sets it to `true` for the API only, because the nginx container is the only thing that can reach it.
+- **Your proxy.** Have it send `X-Forwarded-For` and `X-Forwarded-Proto: https`, and keep the `Host` header. The nginx in the stack passes `X-Forwarded-Proto` on when it is `https`.
+- **Access logs.** Invite and password reset links carry a token in the query string. Configure the proxy not to record query strings in its access logs.
 
-Set `API_DOCS_ENABLED=false` to switch off the OpenAPI document and Swagger UI.
+## Project structure
+
+```
+apps/
+  api/                    Spring Boot API (Java 21, Maven)
+    src/main/java/dev/agentworkshq/os/
+      shared/             response envelope, exceptions, base entity, paging, startup checks
+      core/               accounts, organizations, members, invites, activity log, security
+      projects/           products and teams
+      ai/                 reserved for the planned AI features (empty)
+      demo/               sample data for the demo profile
+    src/main/resources/
+      db/migration/       Flyway migrations
+    Dockerfile
+  web/                    React web app (Vite, TypeScript, Tailwind, shadcn/ui, TanStack Query)
+    src/
+      components/         shared components and shadcn/ui primitives
+      modules/core/       pages, API calls and routes of the core module
+      modules/projects/   pages, API calls and routes of the Projects module
+      lib/                helpers shared by all modules
+    nginx.conf            web server settings of the container
+    Dockerfile
+docker-compose.yml        the full stack
+docker-compose.dev.yml    PostgreSQL and Mailpit for local development
+.env.example              every environment variable
+```
+
+A module uses another module only through its public service interfaces and Spring events, never through its entities or repositories.
 
 ## Build and test
 
 ```sh
-mvn -f apps/api verify   # needs Docker running for the integration tests
-cd apps/web && npm install && npm run build
+mvn -f apps/api verify          # needs Docker running for the integration tests
+npm --prefix apps/web ci
+npm --prefix apps/web run lint
+npm --prefix apps/web run build
 ```
+
+The API tests start PostgreSQL in a container. The web app has no automated tests yet; CI runs lint and the build. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Roadmap
+
+These are plans, not promises, and none of them is in v0.1.0.
+
+- **Tasks** inside the Projects module.
+- **AI features** using Groq. The `GROQ_*` variables and the `ai` package are placeholders for this work.
+- **Sales** module.
+- **Tech** module.
+
+## Known limitations
+
+- Email addresses are not verified at signup.
+- Rate limits are kept in memory and count per instance. They are reset when the API restarts and are not shared between several instances.
+- Login attempts are limited per email address as well as per client address, so someone can use up another person's attempts for one window.
+- A person belongs to one organization at a time.
+- Mail is sent while the request runs, and a failed email is not retried automatically. An invite can be sent again by an administrator.
+- The web app has no automated tests yet.
+- The full stack serves plain HTTP; HTTPS needs a reverse proxy in front.
+
+More about security in [SECURITY.md](SECURITY.md).
+
+## Contributing and conduct
+
+Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first. Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+AgentWorks OS is licensed under the Apache License 2.0. See [LICENSE](LICENSE).
