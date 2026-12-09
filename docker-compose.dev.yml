@@ -1,10 +1,33 @@
-# Local development: publishes PostgreSQL and the SMTP port on the loopback interface so an API run
-# from the IDE can reach them. Use it together with the main file:
-#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres mailpit
+# Local development: PostgreSQL and Mailpit only, published on the loopback interface so an API run
+# from the IDE or the command line can reach them:
+#   docker compose -f docker-compose.dev.yml up -d
+# The defaults suit local development. For the full stack use docker-compose.yml instead.
 services:
   postgres:
+    image: postgres:16
+    environment:
+      TZ: UTC
+      PGTZ: UTC
+      POSTGRES_DB: agentworks
+      POSTGRES_USER: ${DB_USER:-agentworks}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-agentworks}
     ports:
       - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres-dev-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      TZ: UTC
     ports:
       - "127.0.0.1:1025:1025"
+      - "127.0.0.1:${MAILPIT_HOST_PORT:-8025}:8025"
+
+volumes:
+  postgres-dev-data:
