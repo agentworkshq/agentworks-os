@@ -1,0 +1,4 @@
+# Demo profile, off unless SPRING_PROFILES_ACTIVE includes it. Never use it in production.
+app:
+  demo:
+    password: ${DEMO_PASSWORD:}

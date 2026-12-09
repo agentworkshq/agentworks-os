@@ -1,0 +1,10 @@
+# Local development: publishes PostgreSQL and the SMTP port on the loopback interface so an API run
+# from the IDE can reach them. Use it together with the main file:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres mailpit
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"
+  mailpit:
+    ports:
+      - "127.0.0.1:1025:1025"
