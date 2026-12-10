@@ -10,13 +10,15 @@ import {
 type ActionMenuProps = {
   /** Names the button, for example "Actions for Mobile App". */
   label: string
-  onEdit: () => void
-  onDelete: () => void
+  /** An action that is left out is not offered. */
+  onEdit?: () => void
+  onDelete?: () => void
   className?: string
 }
 
 /** The menu of one item with its edit and delete actions. */
 export function ActionMenu({ label, onEdit, onDelete, className }: ActionMenuProps) {
+  if (!onEdit && !onDelete) return null
   return (
     // Not modal, so that a dialog opened from here is the only thing holding the focus.
     <DropdownMenu modal={false}>
@@ -26,14 +28,18 @@ export function ActionMenu({ label, onEdit, onDelete, className }: ActionMenuPro
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
-        <DropdownMenuItem onSelect={onEdit}>
-          <Pencil aria-hidden />
-          Edit
-        </DropdownMenuItem>
-        <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-          <Trash2 aria-hidden />
-          Delete
-        </DropdownMenuItem>
+        {onEdit && (
+          <DropdownMenuItem onSelect={onEdit}>
+            <Pencil aria-hidden />
+            Edit
+          </DropdownMenuItem>
+        )}
+        {onDelete && (
+          <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+            <Trash2 aria-hidden />
+            Delete
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )

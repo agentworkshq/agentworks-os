@@ -17,10 +17,11 @@ const keys = {
   teamMembers: (teamId: number) => ['projects', 'teamMembers', teamId] as const,
   orgMembers: ['projects', 'orgMembers'] as const,
   teamOptions: ['projects', 'teamOptions'] as const,
+  taskMembers: ['projects', 'taskMembers'] as const,
 }
 
 /** The member lists of this module, which change when someone is deactivated or removed. */
-export const memberDirectoryKeys = [keys.orgMembers, ['projects', 'teamMembers']] as const
+export const memberDirectoryKeys = [keys.orgMembers, keys.taskMembers, ['projects', 'teamMembers']] as const
 
 export const isNotFound = (error: unknown) => error instanceof ApiException && error.httpStatus === 404
 
@@ -94,7 +95,7 @@ type ChangeOptions<Input, Result> = {
 }
 
 /** A change on the server: reports the outcome and reloads what it affected. */
-function useChange<Input, Result>({ change, stale, success, fields = [] }: ChangeOptions<Input, Result>) {
+export function useChange<Input, Result>({ change, stale, success, fields = [] }: ChangeOptions<Input, Result>) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: change,

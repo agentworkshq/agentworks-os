@@ -33,3 +33,11 @@ export function formatRelative(instant: string) {
   if (Math.abs(seconds) < 60) return 'Just now'
   return relativeFormat.format(Math.round(seconds / size), unit)
 }
+
+const dueDateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+
+/** A calendar date such as 2025-05-10, shown in the viewer's format. It has no time zone, so none is applied. */
+export function formatCalendarDate(date: string) {
+  const [year, month, day] = date.split('-').map(Number)
+  return dueDateFormat.format(new Date(year, month - 1, day))
+}
