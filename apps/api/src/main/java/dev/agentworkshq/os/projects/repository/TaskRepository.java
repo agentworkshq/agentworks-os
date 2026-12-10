@@ -1,0 +1,69 @@
+package dev.agentworkshq.os.projects.repository;
+
+import dev.agentworkshq.os.projects.entity.Task;
+import dev.agentworkshq.os.projects.entity.TaskStatus;
+import jakarta.persistence.LockModeType;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+/** Every read is limited to one organization, which a task belongs to through its product. */
+public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificationExecutor<Task> {
+
+    Optional<Task> findByIdAndProductOrgId(Long id, Long orgId);
+
+    /** Only the product, so that no task is loaded before the product's tasks are locked. */
+    @Query("select t.product.id from Task t where t.id = :id and t.product.orgId = :orgId")
+    Optional<Long> findProductIdByIdAndOrgId(@Param("id") Long id, @Param("orgId") Long orgId);
+
+    /** Holds the row until the transaction ends, so that changes to one task happen one at a time. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select t from Task t
+            where t.id = :id and t.product.id in (select p.id from Product p where p.orgId = :orgId)""")
+    Optional<Task> lockByIdAndOrgId(@Param("id") Long id, @Param("orgId") Long orgId);
+
+    /**
+     * Locks every task of the product until the transaction ends and returns their ids. Native, so that
+     * only the rows are locked and none is loaded. Always in the order of the ids.
+     */
+    @Query(value = "SELECT ID FROM TASKS WHERE PRODUCT_ID = :productId AND IS_DELETED = FALSE ORDER BY ID FOR UPDATE",
+            nativeQuery = true)
+    List<Long> lockIdsByProductId(@Param("productId") Long productId);
+
+    /** One column of the board, from the first task to the last. */
+    @Query("""
+            select t from Task t
+            where t.product.id = :productId and t.status = :status
+            order by t.position, t.id""")
+    List<Task> findColumn(@Param("productId") Long productId, @Param("status") TaskStatus status);
+
+    /** The position after the last task of a column, 0 for an empty one. */
+    @Query("""
+            select coalesce(max(t.position), -1) + 1 from Task t
+            where t.product.id = :productId and t.status = :status""")
+    int nextPosition(@Param("productId") Long productId, @Param("status") TaskStatus status);
+
+    /** The tasks of a product column by column, in the order of the statuses, then by position. */
+    @Query("""
+            select t from Task t
+            where t.product.id = :productId
+            order by case t.status
+                when dev.agentworkshq.os.projects.entity.TaskStatus.TODO then 0
+                when dev.agentworkshq.os.projects.entity.TaskStatus.IN_PROGRESS then 1
+                when dev.agentworkshq.os.projects.entity.TaskStatus.IN_REVIEW then 2
+                else 3 end, t.position, t.id""")
+    List<Task> findBoard(@Param("productId") Long productId, Pageable pageable);
+
+    /** Marks all tasks of a product as deleted. A bulk update, so the update time is set here. */
+    @Modifying(flushAutomatically = true)
+    @Query("update Task t set t.deleted = true, t.updatedOn = :now where t.product.id = :productId")
+    int softDeleteByProductId(@Param("productId") Long productId, @Param("now") Instant now);
+}

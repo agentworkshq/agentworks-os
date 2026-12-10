@@ -37,6 +37,12 @@ public interface OrgMemberRepository extends JpaRepository<OrgMember, Long> {
             where m.organization.id = :orgId and u.id in :userIds and m.active = true and u.active = true""")
     List<OrgMember> findActiveByUserIds(@Param("orgId") Long orgId, @Param("userIds") Collection<Long> userIds);
 
+    /** The memberships of the given users in one organization, active or not. Removed ones are left out. */
+    @Query("""
+            select m from OrgMember m join fetch m.user u
+            where m.organization.id = :orgId and u.id in :userIds""")
+    List<OrgMember> findByUserIds(@Param("orgId") Long orgId, @Param("userIds") Collection<Long> userIds);
+
     @Query("""
             select count(m) from OrgMember m join m.user u
             where m.organization.id = :orgId and m.active = true and u.active = true""")

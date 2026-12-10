@@ -45,7 +45,12 @@ public enum ErrorMessages {
     E032(HttpStatus.CONFLICT, "The organization owner cannot be demoted, deactivated or removed"),
     E033(HttpStatus.CONFLICT, "You cannot deactivate or remove yourself"),
     E034(HttpStatus.BAD_REQUEST, "Password reset link is invalid or no longer available"),
-    E035(HttpStatus.FORBIDDEN, "Signup is disabled");
+    E035(HttpStatus.FORBIDDEN, "Signup is disabled"),
+    E036(HttpStatus.NOT_FOUND, "Task not found"),
+    E037(HttpStatus.BAD_REQUEST, "The assignee must be an active member of the organization"),
+    E038(HttpStatus.BAD_REQUEST, "The team does not belong to the product of the task"),
+    E039(HttpStatus.BAD_REQUEST, "Tasks can be sorted by createdOn, dueDate or priority"),
+    E040(HttpStatus.BAD_REQUEST, "The sort direction must be asc or desc");
 
     private final HttpStatus httpStatus;
     private final String message;

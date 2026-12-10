@@ -2,8 +2,10 @@ package dev.agentworkshq.os.projects.service;
 
 import dev.agentworkshq.os.core.service.CurrentUserContext;
 import dev.agentworkshq.os.projects.entity.Product;
+import dev.agentworkshq.os.projects.entity.Task;
 import dev.agentworkshq.os.projects.entity.Team;
 import dev.agentworkshq.os.projects.repository.ProductRepository;
+import dev.agentworkshq.os.projects.repository.TaskRepository;
 import dev.agentworkshq.os.projects.repository.TeamRepository;
 import dev.agentworkshq.os.shared.constants.ErrorMessages;
 import dev.agentworkshq.os.shared.exception.ResourceNotFoundException;
@@ -19,12 +21,14 @@ class ProjectLookup implements TeamLookup {
 
     private final ProductRepository productRepository;
     private final TeamRepository teamRepository;
+    private final TaskRepository taskRepository;
     private final CurrentUserContext currentUser;
 
     ProjectLookup(ProductRepository productRepository, TeamRepository teamRepository,
-                  CurrentUserContext currentUser) {
+                  TaskRepository taskRepository, CurrentUserContext currentUser) {
         this.productRepository = productRepository;
         this.teamRepository = teamRepository;
+        this.taskRepository = taskRepository;
         this.currentUser = currentUser;
     }
 
@@ -51,5 +55,21 @@ class ProjectLookup implements TeamLookup {
     Team teamForUpdate(Long id) {
         return teamRepository.lockByIdAndOrgId(id, currentUser.orgId())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E013));
+    }
+
+    Task task(Long id) {
+        return taskRepository.findByIdAndProductOrgId(id, currentUser.orgId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E036));
+    }
+
+    Task taskForUpdate(Long id) {
+        return taskRepository.lockByIdAndOrgId(id, currentUser.orgId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E036));
+    }
+
+    /** The product of a task, found without loading the task itself. */
+    Long productIdOfTask(Long id) {
+        return taskRepository.findProductIdByIdAndOrgId(id, currentUser.orgId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E036));
     }
 }

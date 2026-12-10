@@ -46,6 +46,18 @@ public class MemberService implements MemberDirectory, OrgStats {
 
     @Override
     @Transactional(readOnly = true)
+    public Map<Long, Member> members(Collection<Long> userIds) {
+        if (userIds.isEmpty()) {
+            return Map.of();
+        }
+        return orgMemberRepository.findByUserIds(currentUser.orgId(), userIds).stream()
+                .collect(Collectors.toMap(member -> member.getUser().getId(),
+                        member -> new Member(member.getUser().getName(),
+                                member.isActive() && member.getUser().isActive())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public long activeMembers(Long orgId) {
         return orgMemberRepository.countActive(orgId);
     }

@@ -13,4 +13,13 @@ public interface MemberDirectory {
      * without an entry belongs to nobody the caller may see.
      */
     Map<Long, Contact> contacts(Collection<Long> userIds);
+
+    /** A person with a membership in the caller's organization; {@code active} is false once switched off. */
+    record Member(String name, boolean active) {}
+
+    /**
+     * Looks up users by id in one batch, deactivated members included. An id without an entry belongs
+     * to nobody in the caller's organization, for example because the person was removed from it.
+     */
+    Map<Long, Member> members(Collection<Long> userIds);
 }

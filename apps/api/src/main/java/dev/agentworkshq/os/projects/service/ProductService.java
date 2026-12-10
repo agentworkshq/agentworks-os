@@ -6,7 +6,9 @@ import dev.agentworkshq.os.projects.dto.ProductRequest;
 import dev.agentworkshq.os.projects.dto.ProductResponse;
 import dev.agentworkshq.os.projects.entity.Product;
 import dev.agentworkshq.os.projects.repository.ProductRepository;
+import dev.agentworkshq.os.projects.repository.TaskRepository;
 import dev.agentworkshq.os.projects.repository.TeamRepository;
+import java.time.Instant;
 import dev.agentworkshq.os.shared.constants.ErrorMessages;
 import dev.agentworkshq.os.shared.exception.ServiceException;
 import org.springframework.data.domain.Page;
@@ -19,15 +21,17 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final TeamRepository teamRepository;
+    private final TaskRepository taskRepository;
     private final ProjectLookup lookup;
     private final ProjectAccess access;
     private final CurrentUserContext currentUser;
     private final ActivityLogger activityLogger;
 
-    ProductService(ProductRepository productRepository, TeamRepository teamRepository, ProjectLookup lookup,
-                   ProjectAccess access, CurrentUserContext currentUser, ActivityLogger activityLogger) {
+    ProductService(ProductRepository productRepository, TeamRepository teamRepository, TaskRepository taskRepository,
+                   ProjectLookup lookup, ProjectAccess access, CurrentUserContext currentUser, ActivityLogger activityLogger) {
         this.productRepository = productRepository;
         this.teamRepository = teamRepository;
+        this.taskRepository = taskRepository;
         this.lookup = lookup;
         this.access = access;
         this.currentUser = currentUser;
@@ -66,7 +70,7 @@ public class ProductService {
         return ProjectMapper.toResponse(product);
     }
 
-    /** Marks the product as deleted. Refused while it still has teams. */
+    /** Marks the product and its tasks as deleted. Refused while it still has teams. */
     @Transactional
     public void delete(Long id) {
         Product product = lookup.productForUpdate(id);
@@ -74,6 +78,7 @@ public class ProductService {
         if (teamRepository.existsByProductIdAndProductOrgId(product.getId(), currentUser.orgId())) {
             throw new ServiceException(ErrorMessages.E016);
         }
+        taskRepository.softDeleteByProductId(product.getId(), Instant.now());
         product.setDeleted(true);
         log(ProjectActivityAction.PRODUCT_DELETED, product);
     }
