@@ -145,3 +145,32 @@ export async function fetchTaskMembers(signal?: AbortSignal): Promise<TaskMember
 export async function fetchProductTeams(productId: number, signal?: AbortSignal): Promise<Team[]> {
   return (await fetchPage<Team>(`/api/products/${productId}/teams`, 0, MAX_PAGE_SIZE, signal)).items
 }
+
+export const COMMENT_MAX_LENGTH = 4000
+export const COMMENT_PAGE_SIZE = 20
+
+export type TaskComment = {
+  id: number
+  taskId: number
+  body: string
+  /** The name is null for someone who is no longer in the organization. */
+  author: { id: number; name: string | null; active: boolean }
+  createdOn: string
+  updatedOn: string
+  edited: boolean
+}
+
+/** One page of the comments of a task, the oldest first. */
+export async function fetchComments(taskId: number, page: number, signal?: AbortSignal): Promise<Page<TaskComment>> {
+  return fetchPage<TaskComment>(`/api/tasks/${taskId}/comments`, page, COMMENT_PAGE_SIZE, signal)
+}
+
+export const addComment = async (taskId: number, body: string) =>
+  (await apiRequest<TaskComment>(`/api/tasks/${taskId}/comments`, { method: 'POST', body: { body } })).data
+
+export const editComment = async (id: number, body: string) =>
+  (await apiRequest<TaskComment>(`/api/comments/${id}`, { method: 'PUT', body: { body } })).data
+
+export const deleteComment = async (id: number) => {
+  await apiRequest<void>(`/api/comments/${id}`, { method: 'DELETE' })
+}

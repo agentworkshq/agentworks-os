@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toastError } from '@/lib/notify'
 import { overviewKey } from '@/lib/queryKeys'
 import { useChange } from './queries'
@@ -13,6 +13,7 @@ const keys = {
     [...root, 'list', productId, filters, page] as const,
   mine: (filters: api.TaskFilters, page: number) => [...root, 'mine', filters, page] as const,
   detail: (id: number) => [...root, 'detail', id] as const,
+  comments: (taskId: number) => [...root, 'comments', taskId] as const,
   members: ['projects', 'taskMembers'] as const,
   teams: (productId: number) => ['projects', 'teams', productId, 'all'] as const,
 }
@@ -134,4 +135,43 @@ export function useMoveTask(productId: number) {
     queryClient.setQueryData(boardKey, input.next)
     mutation.mutate(input)
   }
+}
+
+/** The comments of a task, a page at a time, the oldest first. */
+export function useComments(taskId: number) {
+  return useInfiniteQuery({
+    queryKey: keys.comments(taskId),
+    queryFn: ({ pageParam, signal }) => api.fetchComments(taskId, pageParam, signal),
+    initialPageParam: 0,
+    getNextPageParam: ({ metadata }) => (metadata.currentPage + 1 < metadata.totalPages ? metadata.currentPage + 1 : undefined),
+  })
+}
+
+const commentFields = ['body'] as const
+
+/** Only the comments of the task are stale after a change to one of them. */
+export function useAddComment(taskId: number) {
+  return useChange({
+    change: (body: string) => api.addComment(taskId, body),
+    stale: [keys.comments(taskId)],
+    success: 'Comment added',
+    fields: commentFields,
+  })
+}
+
+export function useEditComment(taskId: number) {
+  return useChange({
+    change: ({ id, body }: { id: number; body: string }) => api.editComment(id, body),
+    stale: [keys.comments(taskId)],
+    success: 'Comment saved',
+    fields: commentFields,
+  })
+}
+
+export function useDeleteComment(taskId: number) {
+  return useChange({
+    change: api.deleteComment,
+    stale: [keys.comments(taskId)],
+    success: 'Comment deleted',
+  })
 }

@@ -1,5 +1,5 @@
 import { LoaderCircle } from 'lucide-react'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useId, useState } from 'react'
 import { LoadError } from '@/components/LoadError'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -9,6 +9,7 @@ import { formFromTask, inputFromForm, type TaskForm } from '../taskForm'
 import { useSaveTask, useTask } from '../taskQueries'
 import type { Task } from '../tasksApi'
 import { DeleteTaskDialog } from './DeleteTaskDialog'
+import { TaskComments } from './TaskComments'
 import { TaskFields } from './TaskFields'
 
 type TaskPanelProps = {
@@ -57,6 +58,7 @@ export function TaskPanel({ taskId, onClose }: TaskPanelProps) {
 function TaskPanelForm({ task, onClose }: { task: Task; onClose: () => void }) {
   const [form, setForm] = useState<TaskForm>(() => formFromTask(task))
   const [deleting, setDeleting] = useState(false)
+  const formId = useId()
   const { canEdit, canDelete } = useTaskPermissions()
   const save = useSaveTask(task.id)
   const editable = canEdit(task)
@@ -72,21 +74,24 @@ function TaskPanelForm({ task, onClose }: { task: Task; onClose: () => void }) {
 
   return (
     <>
-      <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          {!editable && (
-            <p className="rounded-lg bg-highlight px-3.5 py-2.5 text-body-sm text-muted-foreground">
-              Only the assignee, the reporter, leads and administrators can change this task.
-            </p>
-          )}
-          <TaskFields
-            productId={task.productId}
-            task={task}
-            form={form}
-            onChange={(patch) => setForm((current) => ({ ...current, ...patch }))}
-            error={save.error}
-            disabled={!editable}
-          />
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex-1 space-y-6 overflow-y-auto p-5">
+          <form id={formId} noValidate onSubmit={submit} className="space-y-4">
+            {!editable && (
+              <p className="rounded-lg bg-highlight px-3.5 py-2.5 text-body-sm text-muted-foreground">
+                Only the assignee, the reporter, leads and administrators can change this task.
+              </p>
+            )}
+            <TaskFields
+              productId={task.productId}
+              task={task}
+              form={form}
+              onChange={(patch) => setForm((current) => ({ ...current, ...patch }))}
+              error={save.error}
+              disabled={!editable}
+            />
+          </form>
+          <TaskComments taskId={task.id} />
         </div>
         <div className="flex items-center gap-2 border-t p-5">
           {canDelete && (
@@ -99,14 +104,14 @@ function TaskPanelForm({ task, onClose }: { task: Task; onClose: () => void }) {
               {editable ? 'Cancel' : 'Close'}
             </Button>
             {editable && (
-              <Button type="submit" disabled={save.isPending}>
+              <Button type="submit" form={formId} disabled={save.isPending}>
                 {save.isPending && <LoaderCircle aria-hidden className="animate-spin" />}
                 Save
               </Button>
             )}
           </div>
         </div>
-      </form>
+      </div>
       {deleting && <DeleteTaskDialog task={task} onDeleted={onClose} onClose={() => setDeleting(false)} />}
     </>
   )
