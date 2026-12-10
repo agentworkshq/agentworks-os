@@ -6,6 +6,7 @@ import dev.agentworkshq.os.projects.dto.ProductRequest;
 import dev.agentworkshq.os.projects.dto.ProductResponse;
 import dev.agentworkshq.os.projects.entity.Product;
 import dev.agentworkshq.os.projects.repository.ProductRepository;
+import dev.agentworkshq.os.projects.repository.TaskCommentRepository;
 import dev.agentworkshq.os.projects.repository.TaskRepository;
 import dev.agentworkshq.os.projects.repository.TeamRepository;
 import java.time.Instant;
@@ -22,16 +23,19 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final TeamRepository teamRepository;
     private final TaskRepository taskRepository;
+    private final TaskCommentRepository commentRepository;
     private final ProjectLookup lookup;
     private final ProjectAccess access;
     private final CurrentUserContext currentUser;
     private final ActivityLogger activityLogger;
 
     ProductService(ProductRepository productRepository, TeamRepository teamRepository, TaskRepository taskRepository,
-                   ProjectLookup lookup, ProjectAccess access, CurrentUserContext currentUser, ActivityLogger activityLogger) {
+                   TaskCommentRepository commentRepository, ProjectLookup lookup, ProjectAccess access,
+                   CurrentUserContext currentUser, ActivityLogger activityLogger) {
         this.productRepository = productRepository;
         this.teamRepository = teamRepository;
         this.taskRepository = taskRepository;
+        this.commentRepository = commentRepository;
         this.lookup = lookup;
         this.access = access;
         this.currentUser = currentUser;
@@ -78,7 +82,10 @@ public class ProductService {
         if (teamRepository.existsByProductIdAndProductOrgId(product.getId(), currentUser.orgId())) {
             throw new ServiceException(ErrorMessages.E016);
         }
-        taskRepository.softDeleteByProductId(product.getId(), Instant.now());
+        Instant now = Instant.now();
+        // The comments first: they are found through their tasks, which are hidden once deleted.
+        commentRepository.softDeleteByProductId(product.getId(), now);
+        taskRepository.softDeleteByProductId(product.getId(), now);
         product.setDeleted(true);
         log(ProjectActivityAction.PRODUCT_DELETED, product);
     }

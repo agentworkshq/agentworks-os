@@ -50,7 +50,8 @@ public enum ErrorMessages {
     E037(HttpStatus.BAD_REQUEST, "The assignee must be an active member of the organization"),
     E038(HttpStatus.BAD_REQUEST, "The team does not belong to the product of the task"),
     E039(HttpStatus.BAD_REQUEST, "Tasks can be sorted by createdOn, dueDate or priority"),
-    E040(HttpStatus.BAD_REQUEST, "The sort direction must be asc or desc");
+    E040(HttpStatus.BAD_REQUEST, "The sort direction must be asc or desc"),
+    E041(HttpStatus.NOT_FOUND, "Comment not found");
 
     private final HttpStatus httpStatus;
     private final String message;

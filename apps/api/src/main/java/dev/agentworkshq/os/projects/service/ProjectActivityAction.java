@@ -17,5 +17,8 @@ enum ProjectActivityAction implements ActivityAction {
     TASK_UPDATED,
     TASK_MOVED,
     TASK_ASSIGNED,
-    TASK_DELETED
+    TASK_DELETED,
+    COMMENT_ADDED,
+    COMMENT_EDITED,
+    COMMENT_DELETED
 }

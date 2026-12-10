@@ -14,9 +14,11 @@ import dev.agentworkshq.os.projects.entity.Task;
 import dev.agentworkshq.os.projects.entity.TaskPriority;
 import dev.agentworkshq.os.projects.entity.TaskStatus;
 import dev.agentworkshq.os.projects.entity.Team;
+import dev.agentworkshq.os.projects.repository.TaskCommentRepository;
 import dev.agentworkshq.os.projects.repository.TaskRepository;
 import dev.agentworkshq.os.shared.constants.ErrorMessages;
 import dev.agentworkshq.os.shared.exception.ServiceException;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -46,15 +48,18 @@ public class TaskService {
     public record Board(BoardResponse data, BoardMetadata metadata) {}
 
     private final TaskRepository taskRepository;
+    private final TaskCommentRepository commentRepository;
     private final ProjectLookup lookup;
     private final ProjectAccess access;
     private final TaskMapper mapper;
     private final CurrentUserContext currentUser;
     private final ActivityLogger activityLogger;
 
-    TaskService(TaskRepository taskRepository, ProjectLookup lookup, ProjectAccess access, TaskMapper mapper,
-                CurrentUserContext currentUser, ActivityLogger activityLogger) {
+    TaskService(TaskRepository taskRepository, TaskCommentRepository commentRepository, ProjectLookup lookup,
+                ProjectAccess access, TaskMapper mapper, CurrentUserContext currentUser,
+                ActivityLogger activityLogger) {
         this.taskRepository = taskRepository;
+        this.commentRepository = commentRepository;
         this.lookup = lookup;
         this.access = access;
         this.mapper = mapper;
@@ -182,6 +187,7 @@ public class TaskService {
     public void delete(Long id) {
         Task task = lookup.taskForUpdate(id);
         access.requireTaskManager();
+        commentRepository.softDeleteByTaskId(task.getId(), Instant.now());
         task.setDeleted(true);
         activityLogger.log(ProjectActivityAction.TASK_DELETED, "task " + task.getId());
     }

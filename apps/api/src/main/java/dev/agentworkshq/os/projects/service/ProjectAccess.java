@@ -3,6 +3,7 @@ package dev.agentworkshq.os.projects.service;
 import dev.agentworkshq.os.core.service.CurrentUserContext;
 import dev.agentworkshq.os.core.service.Role;
 import dev.agentworkshq.os.projects.entity.Task;
+import dev.agentworkshq.os.projects.entity.TaskComment;
 import dev.agentworkshq.os.projects.entity.Team;
 import dev.agentworkshq.os.shared.constants.ErrorMessages;
 import dev.agentworkshq.os.shared.exception.ForbiddenException;
@@ -82,6 +83,20 @@ class ProjectAccess {
         boolean takesIt = me.equals(newAssignee);
         boolean givesItUp = newAssignee == null && me.equals(currentAssignee);
         if (!takesIt && !givesItUp) {
+            throw new ForbiddenException(ErrorMessages.E004);
+        }
+    }
+
+    /** Only the author changes the text of a comment, administrators included. */
+    void requireCommentAuthor(TaskComment comment) {
+        if (!currentUser.userId().equals(comment.getAuthorUserId())) {
+            throw new ForbiddenException(ErrorMessages.E004);
+        }
+    }
+
+    /** The author removes their own comment, and administrators any comment. */
+    void requireCommentRemover(TaskComment comment) {
+        if (currentUser.role() != Role.ADMIN && !currentUser.userId().equals(comment.getAuthorUserId())) {
             throw new ForbiddenException(ErrorMessages.E004);
         }
     }

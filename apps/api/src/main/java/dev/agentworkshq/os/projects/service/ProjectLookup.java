@@ -3,8 +3,10 @@ package dev.agentworkshq.os.projects.service;
 import dev.agentworkshq.os.core.service.CurrentUserContext;
 import dev.agentworkshq.os.projects.entity.Product;
 import dev.agentworkshq.os.projects.entity.Task;
+import dev.agentworkshq.os.projects.entity.TaskComment;
 import dev.agentworkshq.os.projects.entity.Team;
 import dev.agentworkshq.os.projects.repository.ProductRepository;
+import dev.agentworkshq.os.projects.repository.TaskCommentRepository;
 import dev.agentworkshq.os.projects.repository.TaskRepository;
 import dev.agentworkshq.os.projects.repository.TeamRepository;
 import dev.agentworkshq.os.shared.constants.ErrorMessages;
@@ -22,13 +24,16 @@ class ProjectLookup implements TeamLookup {
     private final ProductRepository productRepository;
     private final TeamRepository teamRepository;
     private final TaskRepository taskRepository;
+    private final TaskCommentRepository commentRepository;
     private final CurrentUserContext currentUser;
 
     ProjectLookup(ProductRepository productRepository, TeamRepository teamRepository,
-                  TaskRepository taskRepository, CurrentUserContext currentUser) {
+                  TaskRepository taskRepository, TaskCommentRepository commentRepository,
+                  CurrentUserContext currentUser) {
         this.productRepository = productRepository;
         this.teamRepository = teamRepository;
         this.taskRepository = taskRepository;
+        this.commentRepository = commentRepository;
         this.currentUser = currentUser;
     }
 
@@ -71,5 +76,10 @@ class ProjectLookup implements TeamLookup {
     Long productIdOfTask(Long id) {
         return taskRepository.findProductIdByIdAndOrgId(id, currentUser.orgId())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E036));
+    }
+
+    TaskComment comment(Long id) {
+        return commentRepository.findByIdAndOrgId(id, currentUser.orgId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E041));
     }
 }
