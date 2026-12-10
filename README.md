@@ -2,11 +2,11 @@
 
 AgentWorks OS is an open-source, self-hosted suite of business tools for founders and small startups. It is a modular monolith: a Spring Boot API with a PostgreSQL database, and a React web app. You run it on your own server and keep your data there.
 
-Version 0.1.0 contains the first module, Projects, together with the core features every module shares: accounts, organizations, members and roles.
+The first module is Projects: products, teams and tasks. It sits on the core features every module shares: accounts, organizations, members and roles.
 
 By AgentWorks HQ (https://agentworkshq.dev). Licensed under Apache-2.0.
 
-## Features in v0.1.0
+## Features
 
 - **Organizations.** Signing up creates an organization and makes the new account its administrator. A person belongs to one organization at a time.
 - **Signup switch.** `SIGNUP_ENABLED=false` closes public signup. People who have an invite can still create their account.
@@ -14,8 +14,13 @@ By AgentWorks HQ (https://agentworkshq.dev). Licensed under Apache-2.0.
 - **Teams.** Each product has teams with a description, an optional lead and a list of members. Administrators manage every team; a team lead manages the members of the team they lead.
 - **Invites.** Administrators invite people by email with a role. Invites can be sent again or revoked, and expire after `INVITE_EXPIRY_DAYS`.
 - **Members and roles.** The roles are administrator, lead and member. Administrators change roles and can deactivate, reactivate or remove members. The owner of an organization and the last administrator cannot be demoted or removed.
-- **Dashboard.** Shows the number of products, teams, active members and pending invites.
-- **Activity log.** Records sign-ins, invites, role changes and membership changes. Only administrators can read it.
+- **Tasks.** Every product has tasks with a title, description, status (to do, in progress, in review, done), priority, assignee, team, due date and reporter. Administrators and leads manage all tasks. A member can create tasks and can edit or move only the tasks assigned to them or reported by them; a member can assign a task only to themselves.
+- **Board.** Each product has a board with one column per status. Drag a task between columns or inside a column; the order is saved. The board shows the first 500 tasks of a product and says so when there are more.
+- **List and filters.** The list view of a product pages through its tasks and filters them by search text, status, priority, assignee, team and overdue. It sorts by created date, due date or priority. The filters, the sorting and the page are kept in the address.
+- **My tasks.** A page with the tasks assigned to you across all products, filtered by search text, status, priority and overdue.
+- **Comments.** Anyone in the organization can comment on a task. Authors edit their own comments; authors and administrators delete them.
+- **Dashboard.** Shows the number of products, teams, active members and pending invites, and the number of open tasks, overdue tasks and your own open tasks.
+- **Activity log.** Records sign-ins, invites, role changes, membership changes and changes to products, teams, tasks and comments. It never stores the text of a comment. Only administrators can read it.
 - **Password reset.** A reset link is sent by email; it works once and expires after `PASSWORD_RESET_EXPIRY_MINUTES`.
 - **Rate limits** on signup, login, invites and password reset, configurable per variable.
 
@@ -151,8 +156,8 @@ Defaults in the table are those of the API when the variable is not set. Where D
 | `RATE_LIMIT_FORGOT_PASSWORD_WINDOW` | `1h` | Length of the forgot-password window. |
 | `RATE_LIMIT_RESET_PASSWORD` | `10` | Attempts to set a new password per client address and window. |
 | `DEMO_PASSWORD` | empty | Password of the demo users. Required with the `demo` profile. |
-| `GROQ_API_KEY` | empty | Reserved for the planned AI features. It has no effect in v0.1.0. |
-| `GROQ_MODEL` | empty | Reserved for the planned AI features. It has no effect in v0.1.0. |
+| `GROQ_API_KEY` | empty | Reserved for the planned AI features. It has no effect yet. |
+| `GROQ_MODEL` | empty | Reserved for the planned AI features. It has no effect yet. |
 
 ## Behind a reverse proxy
 
@@ -172,7 +177,7 @@ apps/
     src/main/java/dev/agentworkshq/os/
       shared/             response envelope, exceptions, base entity, paging, startup checks
       core/               accounts, organizations, members, invites, activity log, security
-      projects/           products and teams
+      projects/           products, teams, tasks and comments
       ai/                 reserved for the planned AI features (empty)
       demo/               sample data for the demo profile
     src/main/resources/
@@ -191,7 +196,7 @@ docker-compose.dev.yml    PostgreSQL and Mailpit for local development
 .env.example              every environment variable
 ```
 
-A module uses another module only through its public service interfaces and Spring events, never through its entities or repositories.
+A module uses another module only through its public service interfaces and Spring events, never through its entities or repositories. For example, the tasks of the Projects module show people's names through the core module's member directory, and never read its tables.
 
 ## Build and test
 
@@ -206,12 +211,11 @@ The API tests start PostgreSQL in a container. The web app has no automated test
 
 ## Roadmap
 
-These are plans, not promises, and none of them is in v0.1.0.
+These are plans, not promises, and none of them is built yet.
 
-- **Tasks** inside the Projects module.
+- **Subtasks**, **labels**, **attachments** and **notifications** for tasks in the Projects module.
 - **AI features** using Groq. The `GROQ_*` variables and the `ai` package are placeholders for this work.
-- **Sales** module.
-- **Tech** module.
+- **Sales** and **Tech** modules.
 
 ## Known limitations
 

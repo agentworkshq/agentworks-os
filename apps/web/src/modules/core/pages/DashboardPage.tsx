@@ -1,4 +1,4 @@
-import { ArrowRight, Layers, LogOut, Mail, Network, Plus, UserPlus, Users } from 'lucide-react'
+import { AlarmClock, ArrowRight, CircleCheckBig, Layers, ListTodo, LogOut, Mail, Network, Plus, UserPlus, Users } from 'lucide-react'
 import { Link } from 'react-router'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
@@ -93,6 +93,12 @@ function OrganizationDashboard({ userName, organizationName, isAdmin }: Organiza
           to={isAdmin ? '/members?tab=invites' : '/members'}
           value={summary.data?.pendingInvites}
         />
+      </div>
+
+      <div className="grid grid-cols-1 gap-gutter sm:grid-cols-3">
+        <SummaryCard label="Open tasks" icon={ListTodo} to="/products" value={summary.data?.openTasks} />
+        <SummaryCard label="Overdue" icon={AlarmClock} to="/products" value={summary.data?.overdueTasks} />
+        <SummaryCard label="My open tasks" icon={CircleCheckBig} to="/tasks/mine" value={summary.data?.myOpenTasks} />
       </div>
 
       {hasNoProducts && (

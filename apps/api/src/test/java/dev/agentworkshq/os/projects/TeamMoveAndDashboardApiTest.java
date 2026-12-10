@@ -236,6 +236,59 @@ class TeamMoveAndDashboardApiTest extends ApiTestSupport {
     }
 
     @Test
+    void theSummaryCountsOpenOverdueAndOwnTasksOfTheOrganizationOnly() throws Exception {
+        MockHttpSession otherAdmin = signUp("other@example.com", "Other");
+        long otherProduct = createdId(send(otherAdmin, post("/api/products"), body("name", "Elsewhere")));
+        long otherUser = userId("other@example.com");
+        String yesterday = "((now() AT TIME ZONE 'UTC')::date - 1)";
+        String today = "(now() AT TIME ZONE 'UTC')::date";
+        // Open and overdue, assigned to sam.
+        insertTask(1, "TODO", yesterday, sam, false);
+        // Open without a due date, assigned to the administrator.
+        insertTask(1, "IN_REVIEW", null, adminId, false);
+        // Open and due today, so not overdue yet, assigned to sam.
+        insertTask(1, "IN_PROGRESS", today, sam, false);
+        // Done, however late, counts nowhere.
+        insertTask(1, "DONE", yesterday, sam, false);
+        // Deleted tasks count nowhere.
+        insertTask(1, "TODO", yesterday, sam, true);
+        // Another organization's task is overdue and open for that organization only.
+        insertTask(otherProduct, "TODO", yesterday, otherUser, false);
+
+        ResultActions adminSummary = read(admin, "/api/dashboard/summary");
+        adminSummary.andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.openTasks").value(3))
+                .andExpect(jsonPath("$.data.overdueTasks").value(1))
+                .andExpect(jsonPath("$.data.myOpenTasks").value(1));
+        assertNothingInternal(adminSummary);
+        read(logIn("sam@example.com"), "/api/dashboard/summary")
+                .andExpect(jsonPath("$.data.openTasks").value(3))
+                .andExpect(jsonPath("$.data.overdueTasks").value(1))
+                .andExpect(jsonPath("$.data.myOpenTasks").value(2));
+        read(otherAdmin, "/api/dashboard/summary")
+                .andExpect(jsonPath("$.data.openTasks").value(1))
+                .andExpect(jsonPath("$.data.overdueTasks").value(1))
+                .andExpect(jsonPath("$.data.myOpenTasks").value(1));
+    }
+
+    @Test
+    void anOrganizationWithoutTasksHasZeroTaskCounts() throws Exception {
+        read(admin, "/api/dashboard/summary")
+                .andExpect(jsonPath("$.data.openTasks").value(0))
+                .andExpect(jsonPath("$.data.overdueTasks").value(0))
+                .andExpect(jsonPath("$.data.myOpenTasks").value(0));
+    }
+
+    /** The due date is an SQL expression, or null for none. */
+    private void insertTask(long productId, String status, String dueDate, long assignee, boolean deleted) {
+        jdbc.update("""
+                INSERT INTO tasks (created_on, updated_on, is_active, is_deleted, product_id, title, status,
+                                   priority, assignee_user_id, reporter_user_id, due_date, position)
+                SELECT now(), now(), TRUE, ?, ?, 'Task', ?, 'LOW', ?, ?, %s, 0""".formatted(dueDate == null ? "NULL" : dueDate),
+                deleted, productId, status, assignee, assignee);
+    }
+
+    @Test
     void theSummaryNeedsALoginAndAnOrganization() throws Exception {
         addUserWithoutOrganization("loner@example.com");
 

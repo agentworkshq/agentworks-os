@@ -10,7 +10,7 @@ Follow "Run locally for development" in the [README](README.md): Java 21, Maven,
 
 ## Project layout
 
-The API is a modular monolith with the packages `shared`, `core`, `projects` and `ai` under `dev.agentworkshq.os`. A module never uses another module's entities or repositories. It uses only that module's public service interfaces and Spring events. The web app mirrors this with one folder per module under `apps/web/src/modules`.
+The API is a modular monolith with the packages `shared`, `core`, `projects` and `ai` under `dev.agentworkshq.os`. A module never uses another module's entities or repositories. It uses only that module's public service interfaces and Spring events. For example, task code in `projects` gets the names of assignees and comment authors by calling the core module's `MemberDirectory`. It does not read the core tables or use their entities. If the interface lacks a method you need, add it to the core module's public interface. The web app mirrors this with one folder per module under `apps/web/src/modules`.
 
 ## Backend conventions
 

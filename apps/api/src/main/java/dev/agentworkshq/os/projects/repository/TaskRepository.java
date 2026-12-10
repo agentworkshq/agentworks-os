@@ -4,6 +4,7 @@ import dev.agentworkshq.os.projects.entity.Task;
 import dev.agentworkshq.os.projects.entity.TaskStatus;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Pageable;
@@ -66,4 +67,24 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
     @Modifying(flushAutomatically = true)
     @Query("update Task t set t.deleted = true, t.updatedOn = :now where t.product.id = :productId")
     int softDeleteByProductId(@Param("productId") Long productId, @Param("now") Instant now);
+
+    /** Tasks of the organization that are not done. Counted in the database, nothing is loaded. */
+    @Query("""
+            select count(t) from Task t
+            where t.product.orgId = :orgId and t.status <> dev.agentworkshq.os.projects.entity.TaskStatus.DONE""")
+    long countOpen(@Param("orgId") Long orgId);
+
+    /** Open tasks whose due date lies before the given day. */
+    @Query("""
+            select count(t) from Task t
+            where t.product.orgId = :orgId and t.status <> dev.agentworkshq.os.projects.entity.TaskStatus.DONE
+              and t.dueDate < :today""")
+    long countOverdue(@Param("orgId") Long orgId, @Param("today") LocalDate today);
+
+    /** Open tasks assigned to one person. */
+    @Query("""
+            select count(t) from Task t
+            where t.product.orgId = :orgId and t.assigneeUserId = :userId
+              and t.status <> dev.agentworkshq.os.projects.entity.TaskStatus.DONE""")
+    long countOpenAssignedTo(@Param("orgId") Long orgId, @Param("userId") Long userId);
 }

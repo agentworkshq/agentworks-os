@@ -117,6 +117,12 @@ export type DashboardSummary = {
   teams: number
   activeMembers: number
   pendingInvites: number
+  /** Tasks that are not done. */
+  openTasks: number
+  /** Open tasks whose due date has passed. */
+  overdueTasks: number
+  /** Open tasks assigned to the logged-in user. */
+  myOpenTasks: number
 }
 
 export const fetchDashboardSummary = async (signal?: AbortSignal) =>
