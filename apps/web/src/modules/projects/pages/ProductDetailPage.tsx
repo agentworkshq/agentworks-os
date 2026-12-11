@@ -72,11 +72,11 @@ function ProductDetail({ productId }: { productId: number }) {
     )
   }
   return (
-    <div role="status" className="space-y-page-md">
+    <div role="status" className="space-y-4">
       <span className="sr-only">Loading product…</span>
       <Skeleton className="h-5 w-48" />
-      <Skeleton className="h-10 w-80 max-w-full" />
-      <Skeleton className="h-28 w-full" />
+      <Skeleton className="h-8 w-80 max-w-full" />
+      <Skeleton className="h-24 w-full" />
     </div>
   )
 }
@@ -113,7 +113,7 @@ function ProductContent({ product }: { product: Product }) {
   }
 
   return (
-    <div className="space-y-page-md">
+    <div className="space-y-4">
       <div className="space-y-2">
         <Breadcrumb>
           <BreadcrumbList className="text-body-md">
@@ -144,7 +144,7 @@ function ProductContent({ product }: { product: Product }) {
         />
       </div>
 
-      <Tabs value={tab} onValueChange={changeTab} className="gap-page-md">
+      <Tabs value={tab} onValueChange={changeTab} className="gap-4">
         <TabsList aria-label="Views of the product">
           <TabsTrigger value="board">Board</TabsTrigger>
           <TabsTrigger value="list">List</TabsTrigger>
@@ -273,7 +273,7 @@ function TeamsTab({ product }: { product: Product }) {
   return (
     <section aria-labelledby="teams-heading" className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="teams-heading" className="text-headline-md">Teams</h2>
+        <h2 id="teams-heading" className="text-headline-sm">Teams</h2>
         {!hasNoTeams && newTeamButton}
       </div>
       {teamList}

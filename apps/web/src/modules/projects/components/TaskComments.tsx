@@ -59,7 +59,7 @@ export function TaskComments({ taskId }: { taskId: number }) {
     )
   } else if (items.length === 0) {
     list = (
-      <p className="flex flex-col items-center gap-1 rounded-lg border-2 border-dashed py-6 text-body-md text-muted-foreground">
+      <p className="flex flex-col items-center gap-1 rounded-lg border border-dashed border-subtle-foreground/60 py-5 text-body-md text-muted-foreground">
         <MessageSquare aria-hidden className="size-5" />
         No comments yet
       </p>
@@ -183,7 +183,7 @@ function CommentItem({ comment, taskId, onDelete }: CommentItemProps) {
 }
 
 const actionClasses =
-  'rounded-sm text-label-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
+  'rounded-sm text-label-sm text-muted-foreground outline-none hover:text-foreground focus-ring'
 
 type CommentInputProps = {
   label: string

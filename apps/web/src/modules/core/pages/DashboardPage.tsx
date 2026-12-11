@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { useDashboardSummary, useProductTree } from '@/modules/projects/queries'
 import { useCurrentUser, useLogout } from '../auth'
 import {
@@ -13,6 +14,7 @@ import {
   SummaryCard,
 } from '../components/DashboardPanels'
 import { useRecentActivity, useRecentInvites } from '../queries'
+import { roleLabels } from '../roles'
 
 export function DashboardPage() {
   const { data } = useCurrentUser()
@@ -21,7 +23,7 @@ export function DashboardPage() {
 
   if (!data.organization) {
     return (
-      <div className="space-y-page-md">
+      <div className="space-y-4">
         <PageHeader title="Dashboard" />
         <EmptyState
           icon={Mail}
@@ -42,6 +44,7 @@ export function DashboardPage() {
     <OrganizationDashboard
       userName={data.user.name}
       organizationName={data.organization.name}
+      roleLabel={data.role ? roleLabels[data.role] : ''}
       isAdmin={data.role === 'ADMIN'}
     />
   )
@@ -50,10 +53,11 @@ export function DashboardPage() {
 type OrganizationDashboardProps = {
   userName: string
   organizationName: string
+  roleLabel: string
   isAdmin: boolean
 }
 
-function OrganizationDashboard({ userName, organizationName, isAdmin }: OrganizationDashboardProps) {
+function OrganizationDashboard({ userName, organizationName, roleLabel, isAdmin }: OrganizationDashboardProps) {
   const summary = useDashboardSummary()
   const tree = useProductTree()
   const invites = useRecentInvites(isAdmin)
@@ -61,29 +65,33 @@ function OrganizationDashboard({ userName, organizationName, isAdmin }: Organiza
 
   const hasNoProducts = summary.data?.products === 0
 
-  const adminPanels = (
-    <>
-      <RecentInvitesPanel
-        invites={invites.data?.items}
-        state={{ isPending: invites.isPending, isError: invites.isError, retry: () => void invites.refetch() }}
-      />
-      <RecentActivityPanel
-        entries={activity.data?.items}
-        state={{ isPending: activity.isPending, isError: activity.isError, retry: () => void activity.refetch() }}
-      />
-    </>
+  const treeState = { isPending: tree.isPending, isError: tree.isError, retry: () => void tree.refetch() }
+  const invitesPanel = isAdmin && (
+    <RecentInvitesPanel
+      invites={invites.data?.items}
+      state={{ isPending: invites.isPending, isError: invites.isError, retry: () => void invites.refetch() }}
+    />
   )
+  const activityPanel = isAdmin && (
+    <RecentActivityPanel
+      className="h-full"
+      entries={activity.data?.items}
+      state={{ isPending: activity.isPending, isError: activity.isError, retry: () => void activity.refetch() }}
+    />
+  )
+  const hasLeftColumn = !hasNoProducts || isAdmin
 
   return (
-    <div className="space-y-page-md">
+    <div className="space-y-4">
       <PageHeader title="Dashboard" />
 
-      <section className="flex flex-wrap items-center gap-3 rounded-lg bg-card p-5 shadow-card">
+      <section className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="text-headline-md wrap-anywhere">Welcome, {userName}</h2>
-        <StatusBadge dot>{organizationName}</StatusBadge>
+        <StatusBadge>{organizationName}</StatusBadge>
+        <span className="text-body-sm text-muted-foreground">{roleLabel}</span>
       </section>
 
-      <div className="grid grid-cols-1 gap-gutter sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard label="Products" icon={Layers} to="/products" value={summary.data?.products} />
         <SummaryCard label="Teams" icon={Network} to="/products" value={summary.data?.teams} />
         <SummaryCard label="Members" icon={Users} to="/members" value={summary.data?.activeMembers} />
@@ -95,9 +103,15 @@ function OrganizationDashboard({ userName, organizationName, isAdmin }: Organiza
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-gutter sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryCard label="Open tasks" icon={ListTodo} to="/products" value={summary.data?.openTasks} />
-        <SummaryCard label="Overdue" icon={AlarmClock} to="/products" value={summary.data?.overdueTasks} />
+        <SummaryCard
+          label="Overdue"
+          icon={AlarmClock}
+          to="/products"
+          value={summary.data?.overdueTasks}
+          dangerAboveZero
+        />
         <SummaryCard label="My open tasks" icon={CircleCheckBig} to="/tasks/mine" value={summary.data?.myOpenTasks} />
       </div>
 
@@ -127,16 +141,19 @@ function OrganizationDashboard({ userName, organizationName, isAdmin }: Organiza
         </EmptyState>
       )}
 
-      {hasNoProducts ? (
-        isAdmin && <div className="grid grid-cols-1 gap-gutter-lg lg:grid-cols-2">{adminPanels}</div>
-      ) : (
-        <div className="grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-2">
-          <ProductTreePanel
-            items={tree.data?.items}
-            total={tree.data?.metadata.totalItems}
-            state={{ isPending: tree.isPending, isError: tree.isError, retry: () => void tree.refetch() }}
-          />
-          {isAdmin && <div className="space-y-gutter-lg">{adminPanels}</div>}
+      {hasLeftColumn && (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className={cn('min-w-0 space-y-4', isAdmin ? 'lg:col-span-2' : 'lg:col-span-3')}>
+            {!hasNoProducts && (
+              <ProductTreePanel
+                items={tree.data?.items}
+                total={tree.data?.metadata.totalItems}
+                state={treeState}
+              />
+            )}
+            {invitesPanel}
+          </div>
+          {isAdmin && <div className="min-w-0">{activityPanel}</div>}
         </div>
       )}
     </div>

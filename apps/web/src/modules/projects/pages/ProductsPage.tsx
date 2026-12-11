@@ -48,7 +48,7 @@ export function ProductsPage() {
           <InitialsAvatar name={product.name} className="rounded-lg" />
           <Link
             to={`/products/${product.id}`}
-            className="rounded-sm font-semibold wrap-anywhere text-foreground outline-none hover:text-link hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-sm font-medium wrap-anywhere text-foreground outline-none hover:text-link hover:underline focus-ring"
           >
             {product.name}
           </Link>
@@ -128,7 +128,7 @@ export function ProductsPage() {
   }
 
   return (
-    <div className="space-y-page-md">
+    <div className="space-y-4">
       <PageHeader
         title="Products"
         description="The products of your organization and the teams that work on them."

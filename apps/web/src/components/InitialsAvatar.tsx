@@ -20,7 +20,7 @@ export function InitialsAvatar({ name, className }: InitialsAvatarProps) {
     <span
       aria-hidden
       className={cn(
-        'flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-label-sm font-semibold text-primary-soft-foreground ring-1 ring-border',
+        'flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-caption font-semibold tracking-normal text-primary-soft-foreground',
         className,
       )}
     >

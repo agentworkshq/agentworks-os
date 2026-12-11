@@ -52,7 +52,7 @@ export function ActivityPage() {
 
   if (!isAdmin) {
     return (
-      <div className="space-y-page-md">
+      <div className="space-y-4">
         <PageHeader title="Activity" />
         <EmptyState
           icon={ShieldAlert}
@@ -91,7 +91,7 @@ export function ActivityPage() {
   }
 
   return (
-    <div className="space-y-page-md">
+    <div className="space-y-4">
       <PageHeader title="Activity" description="What happened in your organization, newest first." />
       {content}
     </div>

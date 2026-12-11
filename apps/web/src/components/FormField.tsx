@@ -48,7 +48,7 @@ export function FormField({
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <Label
           htmlFor={id}
-          className={cn('text-label-sm font-semibold tracking-wider uppercase', hasError && 'text-destructive')}
+          className={cn('text-label-md font-medium', hasError && 'text-destructive')}
         >
           {label}
         </Label>
@@ -92,7 +92,7 @@ export function FormField({
               type="button"
               onClick={() => setRevealed((current) => !current)}
               aria-label={`${revealed ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
-              className="rounded-sm p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-sm p-1 text-muted-foreground outline-none hover:text-foreground focus-ring"
             >
               {revealed ? <EyeOff aria-hidden className="size-4" /> : <Eye aria-hidden className="size-4" />}
             </button>

@@ -20,14 +20,14 @@ export function TeamCard({ team, leadName, selected, canManageMembers, onOpen, o
   return (
     <li
       className={cn(
-        'relative flex gap-4 rounded-lg border border-l-4 border-l-transparent bg-card p-4 shadow-card transition-colors hover:bg-accent',
+        'relative flex gap-3 rounded-card border border-l-[3px] border-l-transparent bg-card p-4 shadow-card transition-colors hover:bg-accent',
         selected && 'border-l-primary bg-accent',
       )}
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary ring-1 ring-border">
-        <Users aria-hidden className="size-5" />
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-soft-foreground">
+        <Users aria-hidden className="size-4" />
       </span>
-      <div className="min-w-0 flex-1 space-y-2">
+      <div className="min-w-0 flex-1 space-y-1.5">
         <div>
           <h3 className="text-headline-sm wrap-anywhere">{team.name}</h3>
           {team.description && (
@@ -39,7 +39,7 @@ export function TeamCard({ team, leadName, selected, canManageMembers, onOpen, o
             <span>No lead</span>
           ) : (
             <>
-              <InitialsAvatar name={leadName} className="size-6 text-caption" />
+              <InitialsAvatar name={leadName} className="size-5 text-caption" />
               <span className="min-w-0 wrap-anywhere">
                 Lead: <span className="font-medium text-foreground">{leadName ?? '…'}</span>
               </span>

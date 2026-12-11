@@ -15,19 +15,19 @@ type AuthCardProps = {
 
 export function AuthCard({ title, subtitle, alert, icon, footer, separatedFooter, children }: AuthCardProps) {
   return (
-    <div className="w-full rounded-lg border bg-card p-6 text-card-foreground shadow-card sm:p-9">
-      {alert && <div className="mb-6">{alert}</div>}
+    <div className="w-full rounded-card border bg-card p-6 text-card-foreground shadow-card">
+      {alert && <div className="mb-5">{alert}</div>}
       {icon && <div className="mb-5 flex justify-center">{icon}</div>}
-      <div className="mb-6 text-center wrap-anywhere">
-        <h1 className="text-headline-lg-mobile font-bold">{title}</h1>
-        {subtitle && <p className="mt-1.5 text-body-md text-muted-foreground">{subtitle}</p>}
+      <div className="mb-5 text-center wrap-anywhere">
+        <h1 className="text-headline-md">{title}</h1>
+        {subtitle && <p className="mt-1 text-body-md text-muted-foreground">{subtitle}</p>}
       </div>
       {children}
       {footer && (
         <p
           className={cn(
-            'mt-6 text-center text-body-md text-muted-foreground',
-            separatedFooter && 'border-t pt-5',
+            'mt-5 text-center text-body-md text-muted-foreground',
+            separatedFooter && 'border-t pt-4',
           )}
         >
           {footer}

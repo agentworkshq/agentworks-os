@@ -5,7 +5,7 @@ import type { TaskPriority, TaskStatus } from '../tasksApi'
 const priorityTones = {
   LOW: 'neutral',
   MEDIUM: 'active',
-  HIGH: 'danger',
+  HIGH: 'warning',
   URGENT: 'danger',
 } as const
 

@@ -24,7 +24,7 @@ export function SelectField({ label, value, onValueChange, hint, error, children
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <Label
           htmlFor={id}
-          className={cn('text-label-sm font-semibold tracking-wider uppercase', error && 'text-destructive')}
+          className={cn('text-label-md font-medium', error && 'text-destructive')}
         >
           {label}
         </Label>

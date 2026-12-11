@@ -26,7 +26,7 @@ const columns: DataTableColumn<Task>[] = [
       <div className="min-w-0">
         <Link
           to={taskAddress(task)}
-          className="rounded-sm text-body-md font-medium wrap-anywhere outline-none hover:text-link focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-sm text-body-md font-medium wrap-anywhere outline-none hover:text-link focus-ring"
         >
           {task.title}
         </Link>
@@ -87,7 +87,7 @@ export function MyTasksPage() {
   }
 
   return (
-    <div className="space-y-page-md">
+    <div className="space-y-4">
       <PageHeader
         title="My tasks"
         description={

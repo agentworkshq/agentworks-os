@@ -1,9 +1,6 @@
-import { User } from 'lucide-react'
+import { InitialsAvatar } from '@/components/InitialsAvatar'
 
-export function UserAvatar() {
-  return (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-      <User aria-hidden className="size-5" />
-    </span>
-  )
+/** The initials of the signed-in person in the primary tint. */
+export function UserAvatar({ name }: { name: string }) {
+  return <InitialsAvatar name={name} className="size-8 ring-0" />
 }

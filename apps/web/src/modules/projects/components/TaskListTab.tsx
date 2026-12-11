@@ -44,7 +44,7 @@ export function TaskListTab({ productId, onOpenTask, onNewTask }: TaskListTabPro
             event.stopPropagation()
             onOpenTask(task.id)
           }}
-          className="rounded-sm text-left text-body-md font-medium wrap-anywhere outline-none hover:text-link focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-sm text-left text-body-md font-medium wrap-anywhere outline-none hover:text-link focus-ring"
         >
           {task.title}
         </button>

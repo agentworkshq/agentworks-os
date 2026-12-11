@@ -8,6 +8,7 @@ function toneOf(action: string) {
   return 'neutral'
 }
 
-export function ActionBadge({ action }: { action: string }) {
-  return <StatusBadge tone={toneOf(action)}>{actionLabel(action)}</StatusBadge>
+/** The muted form is for dense lists, where the badge should not compete with the name. */
+export function ActionBadge({ action, muted }: { action: string; muted?: boolean }) {
+  return <StatusBadge tone={muted ? 'neutral' : toneOf(action)}>{actionLabel(action)}</StatusBadge>
 }

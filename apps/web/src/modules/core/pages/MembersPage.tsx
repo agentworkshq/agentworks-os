@@ -25,7 +25,7 @@ export function MembersPage() {
   )
 
   return (
-    <div className="space-y-page-md">
+    <div className="space-y-4">
       <PageHeader title="Members" description="The people in your organization." actions={isAdmin && inviteButton} />
 
       {/* Changing the tab drops the page number, so each tab starts on its first page. */}

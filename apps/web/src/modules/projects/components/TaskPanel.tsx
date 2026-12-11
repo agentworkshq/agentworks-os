@@ -24,7 +24,7 @@ export function TaskPanel({ taskId, onClose }: TaskPanelProps) {
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full gap-0 sm:max-w-lg">
-        <SheetHeader className="border-b p-5 pr-14">
+        <SheetHeader className="border-b px-5 py-4 pr-14">
           <SheetTitle className="text-headline-md wrap-anywhere">{task.data?.title ?? 'Task'}</SheetTitle>
           <SheetDescription className="text-body-md">
             {task.data ? `In ${task.data.productName}` : 'Details of the task.'}
@@ -75,10 +75,10 @@ function TaskPanelForm({ task, onClose }: { task: Task; onClose: () => void }) {
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex-1 space-y-6 overflow-y-auto p-5">
+        <div className="flex-1 space-y-5 overflow-y-auto p-5">
           <form id={formId} noValidate onSubmit={submit} className="space-y-4">
             {!editable && (
-              <p className="rounded-lg bg-highlight px-3.5 py-2.5 text-body-sm text-muted-foreground">
+              <p className="rounded-lg bg-highlight px-3 py-2 text-body-sm text-muted-foreground">
                 Only the assignee, the reporter, leads and administrators can change this task.
               </p>
             )}
@@ -93,9 +93,9 @@ function TaskPanelForm({ task, onClose }: { task: Task; onClose: () => void }) {
           </form>
           <TaskComments taskId={task.id} />
         </div>
-        <div className="flex items-center gap-2 border-t p-5">
+        <div className="flex items-center gap-2 border-t px-5 py-3">
           {canDelete && (
-            <Button type="button" variant="ghost" className="text-destructive-surface-foreground" onClick={() => setDeleting(true)}>
+            <Button type="button" variant="ghost" className="text-destructive hover:bg-destructive-surface" onClick={() => setDeleting(true)}>
               Delete task
             </Button>
           )}

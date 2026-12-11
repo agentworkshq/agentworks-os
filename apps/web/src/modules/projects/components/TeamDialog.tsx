@@ -58,7 +58,7 @@ export function TeamDialog({ productId, team, onClose }: TeamDialogProps) {
       />
       <div>
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <Label htmlFor={leadId} className="text-label-sm font-semibold tracking-wider uppercase">
+          <Label htmlFor={leadId} className="text-label-md font-medium">
             Lead
           </Label>
           <span className="text-label-sm font-normal text-muted-foreground">Optional</span>

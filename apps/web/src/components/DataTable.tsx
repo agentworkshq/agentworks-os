@@ -43,7 +43,7 @@ export function DataTable<Row>({
   onRowClick,
 }: DataTableProps<Row>) {
   return (
-    <div className="overflow-hidden rounded-lg border bg-card shadow-card">
+    <div className="overflow-hidden rounded-card border bg-card shadow-card">
       <Table aria-busy={loading}>
         <TableHeader>
           <TableRow>
@@ -69,7 +69,7 @@ export function DataTable<Row>({
                     <button
                       type="button"
                       onClick={() => onSortChange(column.sortKey!)}
-                      className="-mx-1 inline-flex items-center gap-1 rounded-sm px-1 uppercase outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                      className="-mx-1 inline-flex items-center gap-1 rounded-sm px-1 uppercase outline-none hover:text-foreground focus-ring"
                     >
                       {column.header}
                       <SortIcon aria-hidden className={cn('size-3.5', !sorted && 'text-subtle-foreground')} />
@@ -87,7 +87,7 @@ export function DataTable<Row>({
             [0, 1, 2].map((placeholder) => (
               <TableRow key={placeholder}>
                 {columns.map((column) => (
-                  <TableCell key={column.id} className={cn('px-4 py-4', column.className)}>
+                  <TableCell key={column.id} className={cn('px-4 py-3', column.className)}>
                     <Skeleton className="h-5 w-full" />
                   </TableCell>
                 ))}
@@ -95,7 +95,7 @@ export function DataTable<Row>({
             ))
           ) : rows.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+              <TableCell colSpan={columns.length} className="h-20 text-center text-muted-foreground">
                 {emptyMessage}
               </TableCell>
             </TableRow>
@@ -107,7 +107,7 @@ export function DataTable<Row>({
                 onClick={onRowClick && (() => onRowClick(row))}
               >
                 {columns.map((column) => (
-                  <TableCell key={column.id} className={cn('px-4 py-3', column.className)}>
+                  <TableCell key={column.id} className={cn('px-4 py-1.5', column.className)}>
                     {column.cell(row)}
                   </TableCell>
                 ))}

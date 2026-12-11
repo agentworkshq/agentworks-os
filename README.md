@@ -209,6 +209,14 @@ npm --prefix apps/web run build
 
 The API tests start PostgreSQL in a container. The web app has no automated tests yet; CI runs lint and the build. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Troubleshooting
+
+**The API logs "password authentication failed" after I changed `DB_PASSWORD`.** The database user's password is only set when the data volume is first created, so changing `DB_PASSWORD` later does not change it in the database. Do one of the following:
+
+- Set `DB_PASSWORD` back to the original value.
+- Change the password inside the running database with `ALTER USER`.
+- For a throwaway installation with no data worth keeping, remove the volume with `docker compose down -v` and start again. Note that `down -v` deletes all data.
+
 ## Roadmap
 
 These are plans, not promises, and none of them is built yet.

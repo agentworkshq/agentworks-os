@@ -63,12 +63,12 @@ export function AcceptInvitePage() {
 
 function LoadingCard() {
   return (
-    <div role="status" className="w-full space-y-4 rounded-lg border bg-card p-6 shadow-card sm:p-9">
+    <div role="status" className="w-full space-y-4 rounded-card border bg-card p-6 shadow-card">
       <span className="sr-only">Loading…</span>
       <Skeleton className="mx-auto h-8 w-3/4" />
       <Skeleton className="mx-auto h-5 w-1/2" />
-      <Skeleton className="h-10 w-full" />
-      <Skeleton className="h-10 w-full" />
+      <Skeleton className="h-9 w-full" />
+      <Skeleton className="h-9 w-full" />
     </div>
   )
 }
@@ -77,8 +77,8 @@ function InvalidInvite() {
   return (
     <AuthCard
       icon={
-        <span className="flex size-12 items-center justify-center rounded-full bg-destructive-surface text-destructive-surface-foreground">
-          <TriangleAlert aria-hidden className="size-6" />
+        <span className="flex size-10 items-center justify-center rounded-full bg-destructive-surface text-destructive-surface-foreground">
+          <TriangleAlert aria-hidden className="size-5" />
         </span>
       }
       title="This invite link is invalid or expired"
@@ -222,7 +222,7 @@ function ExistingAccount({ token, invite, accept }: VariantProps) {
     <InviteCard invite={invite} alert={alert}>
       <div className="space-y-4">
         {invite.hasActiveOrganization && (
-          <p className="rounded-lg bg-highlight p-3.5 text-body-sm text-foreground">
+          <p className="rounded-lg bg-highlight p-3 text-body-sm text-foreground">
             This account already belongs to an organization, so accepting this invite will fail.
           </p>
         )}

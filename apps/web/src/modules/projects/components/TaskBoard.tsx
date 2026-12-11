@@ -71,10 +71,10 @@ export function TaskBoard({ productId, onOpenTask, onAddTask }: TaskBoardProps) 
   }
   if (!board.data) {
     return (
-      <div role="status" className="grid gap-gutter md:grid-cols-2 xl:grid-cols-4">
+      <div role="status" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <span className="sr-only">Loading board…</span>
         {TASK_STATUSES.map((status) => (
-          <Skeleton key={status} className="h-72 w-full" />
+          <Skeleton key={status} className="h-60 w-full" />
         ))}
       </div>
     )
@@ -181,7 +181,7 @@ export function TaskBoard({ productId, onOpenTask, onAddTask }: TaskBoardProps) 
   return (
     <div className="space-y-4">
       {data.truncated && (
-        <p role="status" className="flex items-start gap-2.5 rounded-lg bg-primary-soft px-4 py-3 text-body-md text-primary-soft-foreground">
+        <p role="status" className="flex items-start gap-2.5 rounded-lg bg-primary-soft px-3 py-2.5 text-body-md text-primary-soft-foreground">
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
           <span>
             This product has more than {data.limit} tasks, so the board shows only the first {data.limit}. Use the
@@ -198,7 +198,7 @@ export function TaskBoard({ productId, onOpenTask, onAddTask }: TaskBoardProps) 
         onDragEnd={handleDragEnd}
         onDragCancel={reset}
       >
-        <div className="grid items-start gap-gutter md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
           {TASK_STATUSES.map((status) => (
             <BoardColumn
               key={status}
@@ -232,7 +232,7 @@ function BoardColumn({ status, tasks, canDrag, onOpenTask, onAddTask }: BoardCol
     <section
       ref={setNodeRef}
       aria-labelledby={headingId}
-      className={cn('flex flex-col gap-3 rounded-xl border bg-highlight/60 p-3', isOver && 'border-primary')}
+      className={cn('flex flex-col gap-2 rounded-card border bg-highlight p-3', isOver && 'border-ring')}
     >
       <h3 id={headingId} className="flex items-center gap-2 px-1 text-headline-sm">
         {statusLabels[status]}
@@ -242,19 +242,19 @@ function BoardColumn({ status, tasks, canDrag, onOpenTask, onAddTask }: BoardCol
         </span>
       </h3>
       <SortableContext items={tasks.map((task) => task.id)} strategy={verticalListSortingStrategy}>
-        <ul className="flex min-h-16 flex-col gap-3">
+        <ul className="flex min-h-16 flex-col gap-2">
           {tasks.map((task) => (
             <SortableTask key={task.id} task={task} draggable={canDrag(task)} onOpen={() => onOpenTask(task.id)} />
           ))}
           {tasks.length === 0 && (
-            <li className="flex flex-col items-center gap-1 rounded-lg border-2 border-dashed py-8 text-body-md text-muted-foreground">
+            <li className="flex flex-col items-center gap-1 rounded-lg border border-dashed border-subtle-foreground/60 py-6 text-body-sm text-muted-foreground">
               <Inbox aria-hidden className="size-5" />
               No tasks
             </li>
           )}
         </ul>
       </SortableContext>
-      <Button variant="ghost" className="text-muted-foreground" onClick={onAddTask}>
+      <Button variant="ghost" size="sm" className="justify-start text-muted-foreground" onClick={onAddTask}>
         <Plus aria-hidden />
         Add task
         <span className="sr-only"> to {statusLabels[status]}</span>
@@ -292,7 +292,7 @@ function SortableTask({ task, draggable, onOpen }: SortableTaskProps) {
           if (event.key === 'Enter' && event.target === event.currentTarget) onOpen()
         }}
         className={cn(
-          'block rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'block rounded-lg text-left outline-none focus-ring',
           draggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
           isDragging && 'opacity-40',
         )}

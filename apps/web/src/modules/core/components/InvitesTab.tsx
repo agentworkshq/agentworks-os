@@ -35,7 +35,7 @@ export function InvitesTab({ inviteButton }: InvitesTabProps) {
       id: 'email',
       header: 'Email',
       className: 'w-full min-w-48 whitespace-normal',
-      cell: (invite) => <span className="font-semibold wrap-anywhere text-foreground">{invite.email}</span>,
+      cell: (invite) => <span className="font-medium wrap-anywhere text-foreground">{invite.email}</span>,
     },
     {
       id: 'role',

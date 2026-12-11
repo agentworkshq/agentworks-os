@@ -25,7 +25,7 @@ export function TeamMembersPanel({ team, canManage, onClose }: TeamMembersPanelP
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="gap-0 shadow-modal data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-        <SheetHeader className="p-4 pr-12">
+        <SheetHeader className="p-5 pr-12">
           <SheetTitle className="text-headline-md">Team members</SheetTitle>
           <SheetDescription className="text-body-md wrap-anywhere">
             {team.name}
@@ -35,7 +35,7 @@ export function TeamMembersPanel({ team, canManage, onClose }: TeamMembersPanelP
 
         {canManage && members.data && <AddMember teamId={team.id} current={members.data} />}
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">
           {members.isError ? (
             <LoadError
               title="Members could not be loaded"
@@ -78,7 +78,7 @@ function AddMember({ teamId, current }: { teamId: number; current: TeamMember[] 
   else if (orgMembers.data && candidates.length === 0) placeholder = 'Everyone is already on this team'
 
   return (
-    <div className="px-4 pb-1">
+    <div className="px-5 pb-1">
       <div className="flex gap-2">
         <Select value={selected} onValueChange={setUserId} disabled={candidates.length === 0}>
           <SelectTrigger aria-label="Add member" className="min-w-0 flex-1">
@@ -116,7 +116,7 @@ function MemberRow({ team, member, canRemove }: { team: Team; member: TeamMember
   const isTeamLead = member.userId === team.leadUserId
 
   return (
-    <li className="flex items-center gap-3 rounded-lg p-2 hover:bg-accent">
+    <li className="flex min-h-12 items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-accent">
       <InitialsAvatar name={member.userName} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2">

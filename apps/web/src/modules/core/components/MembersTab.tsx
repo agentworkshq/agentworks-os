@@ -40,7 +40,7 @@ export function MembersTab() {
         <div className="flex items-center gap-3">
           <InitialsAvatar name={member.name} />
           <div className="min-w-0 wrap-anywhere">
-            <p className="font-semibold text-foreground">{member.name}</p>
+            <p className="font-medium text-foreground">{member.name}</p>
             {/* Narrow screens have no column of its own for the address. */}
             <p className="text-body-sm text-muted-foreground md:hidden">{member.email}</p>
           </div>
