@@ -16,4 +16,7 @@ import dev.agentworkshq.os.ai.dto.AiGatewayResponse;
 public interface AiGateway {
 
     AiGatewayResponse complete(AiGatewayRequest request);
+
+    /** The most characters of data one call carries; callers that choose what to cut can plan with it. */
+    int maxInputChars();
 }

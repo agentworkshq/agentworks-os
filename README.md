@@ -173,6 +173,13 @@ AI features are optional and off by default. The app works the same without them
 
 **What leaves your server.** Only the text of the items a user explicitly asks the AI to work on. It is sent to Groq and handled under Groq's terms. Nothing is sent in the background. Prompts, answers and the key are never written to the logs; the audit trail records only that an AI feature was used and its name.
 
+**What the features send.** Two features use AI today. Both only return suggestions: nothing is saved until you create or change something yourself. People are replaced by labels such as "Person A", and no ids, email addresses, user names or organization names are sent.
+
+- *Task ideas for a goal* (administrators and leads, from a goal): the product name, the goal's title and description, the optional focus you type (up to 300 characters), and the titles of up to 30 tasks already on the goal. Suggestions that repeat an existing task are removed.
+- *Task summary* (any member who can read the task): the task's title, description, status, priority and due date, and up to the latest 30 comments (each cut to 600 characters), with their authors replaced by labels. A task with no description and no comments is not sent.
+
+Text longer than `AI_MAX_INPUT_CHARS` is cut, and the answer says so.
+
 **Limits.** Each user may make `RATE_LIMIT_AI` calls per window, and each organization `AI_DAILY_LIMIT_PER_ORG` calls per UTC day. Text longer than `AI_MAX_INPUT_CHARS` is cut at a word, and the cut is reported to the feature. These counters are kept in memory and start again when the API restarts. Calls are not retried automatically.
 
 **Without a key.** AI endpoints answer "AI is not configured" and nothing else changes.

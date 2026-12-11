@@ -51,6 +51,11 @@ class DefaultAiGateway implements AiGateway {
     }
 
     @Override
+    public int maxInputChars() {
+        return properties.maxInputChars();
+    }
+
+    @Override
     public AiGatewayResponse complete(AiGatewayRequest request) {
         if (!properties.enabled()) {
             throw new AppException(ErrorMessages.E048);

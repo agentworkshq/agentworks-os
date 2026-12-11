@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  */
 public record AiGatewayRequest(String feature, String instructions, List<AiDataBlock> data, boolean jsonOutput) {
 
-    private static final Pattern FEATURE = Pattern.compile("[a-z][a-z0-9-]{0,39}");
+    private static final Pattern FEATURE = Pattern.compile("[a-z][a-z0-9_-]{0,39}");
 
     public AiGatewayRequest {
         if (feature == null || !FEATURE.matcher(feature).matches()) {

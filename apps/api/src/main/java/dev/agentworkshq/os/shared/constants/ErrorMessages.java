@@ -66,7 +66,8 @@ public enum ErrorMessages {
     E052(HttpStatus.BAD_GATEWAY, "The AI provider sent an answer that cannot be used"),
     E053(HttpStatus.BAD_GATEWAY, "The AI answer was not valid JSON"),
     E054(HttpStatus.TOO_MANY_REQUESTS, "Too many AI requests. Try again later"),
-    E055(HttpStatus.TOO_MANY_REQUESTS, "The daily AI limit of your organization is used up. Try again tomorrow (UTC)");
+    E055(HttpStatus.TOO_MANY_REQUESTS, "The daily AI limit of your organization is used up. Try again tomorrow (UTC)"),
+    E056(HttpStatus.BAD_REQUEST, "There is nothing to summarize yet. Add a description or a comment first");
 
     private final HttpStatus httpStatus;
     private final String message;

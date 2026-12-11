@@ -2,6 +2,7 @@ package dev.agentworkshq.os.projects.repository;
 
 import dev.agentworkshq.os.projects.entity.TaskComment;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +21,10 @@ public interface TaskCommentRepository extends JpaRepository<TaskComment, Long> 
     @Query(value = "select c from TaskComment c where c.task.id = :taskId order by c.createdOn, c.id",
             countQuery = "select count(c) from TaskComment c where c.task.id = :taskId")
     Page<TaskComment> findByTask(@Param("taskId") Long taskId, Pageable pageable);
+
+    /** The newest comments of a task, the newest first. The pageable must carry no sort. */
+    @Query("select c from TaskComment c where c.task.id = :taskId order by c.createdOn desc, c.id desc")
+    List<TaskComment> findNewest(@Param("taskId") Long taskId, Pageable pageable);
 
     /** Marks all comments of a task as deleted. A bulk update, so the update time is set here. */
     @Modifying(flushAutomatically = true)

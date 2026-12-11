@@ -68,6 +68,10 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
     @Query("select t from Task t where t.product.id = :productId and t.goalId = :goalId " + BOARD_ORDER)
     List<Task> findBoardOfGoal(@Param("productId") Long productId, @Param("goalId") Long goalId, Pageable pageable);
 
+    /** The titles of the tasks of a goal, the newest first. */
+    @Query("select t.title from Task t where t.goalId = :goalId order by t.createdOn desc, t.id desc")
+    List<String> findTitlesByGoal(@Param("goalId") Long goalId, Pageable pageable);
+
     /** Takes every task off a goal. A bulk update, so the update time is set here. */
     @Modifying(flushAutomatically = true)
     @Query("update Task t set t.goalId = null, t.updatedOn = :now where t.goalId = :goalId")
