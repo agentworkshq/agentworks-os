@@ -1,5 +1,6 @@
 import { ListChecks, Plus, SearchX } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { ActionMenu } from '@/components/ActionMenu'
 import { DataTable, type DataTableColumn } from '@/components/DataTable'
 import { EmptyState } from '@/components/EmptyState'
@@ -7,6 +8,7 @@ import { LoadError } from '@/components/LoadError'
 import { Pagination } from '@/components/Pagination'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format'
+import { useGoalOptions } from '../goalQueries'
 import { useTaskPermissions } from '../permissions'
 import { useTaskListParams } from '../taskParams'
 import { useProductTasks, useProductTeams } from '../taskQueries'
@@ -15,6 +17,7 @@ import { DeleteTaskDialog } from './DeleteTaskDialog'
 import { PriorityBadge, TaskStatusBadge } from './TaskBadges'
 import { TaskAssignee } from './TaskAssignee'
 import { TaskDueDate } from './TaskDueDate'
+import { GoalChip } from './GoalChip'
 import { TaskFilterBar } from './TaskFilterBar'
 
 type TaskListTabProps = {
@@ -28,6 +31,7 @@ export function TaskListTab({ productId, onOpenTask, onNewTask }: TaskListTabPro
     useTaskListParams()
   const tasks = useProductTasks(productId, filters, page)
   const teams = useProductTeams(productId)
+  const goals = useGoalOptions(productId)
   const { canEdit, canDelete } = useTaskPermissions()
   const [deleting, setDeleting] = useState<Task | null>(null)
   const isPastEnd = useLastPageFallback(tasks.data?.metadata)
@@ -38,16 +42,29 @@ export function TaskListTab({ productId, onOpenTask, onNewTask }: TaskListTabPro
       header: 'Title',
       className: 'min-w-56 whitespace-normal',
       cell: (task) => (
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation()
-            onOpenTask(task.id)
-          }}
-          className="rounded-sm text-left text-body-md font-medium wrap-anywhere outline-none hover:text-link focus-ring"
-        >
-          {task.title}
-        </button>
+        <div className="min-w-0 space-y-1">
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation()
+              onOpenTask(task.id)
+            }}
+            className="rounded-sm text-left text-body-md font-medium wrap-anywhere outline-none hover:text-link focus-ring"
+          >
+            {task.title}
+          </button>
+          {task.goal && (
+            <div>
+              <Link
+                to={`/goals/${task.goal.id}`}
+                onClick={(event) => event.stopPropagation()}
+                className="inline-flex max-w-full rounded-md outline-none hover:text-link focus-ring"
+              >
+                <GoalChip goal={task.goal} />
+              </Link>
+            </div>
+          )}
+        </div>
       ),
     },
     { id: 'status', header: 'Status', cell: (task) => <TaskStatusBadge status={task.status} /> },
@@ -128,7 +145,7 @@ export function TaskListTab({ productId, onOpenTask, onNewTask }: TaskListTabPro
 
   return (
     <div className="space-y-4">
-      <TaskFilterBar filters={filters} onChange={setFilters} withAssignee teams={teams.data ?? []}>
+      <TaskFilterBar filters={filters} onChange={setFilters} withAssignee teams={teams.data ?? []} goals={goals.data ?? []}>
         {newTaskButton}
       </TaskFilterBar>
       {content}

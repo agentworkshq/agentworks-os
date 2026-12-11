@@ -1,6 +1,6 @@
 import type { CreateTaskInput, Task, TaskPriority, TaskStatus } from './tasksApi'
 
-/** The value of a select that stands for "nobody" or "no team". */
+/** The value of a select that stands for "nobody", "no team" or "no goal". */
 export const NONE = 'none'
 
 export type TaskForm = {
@@ -10,6 +10,7 @@ export type TaskForm = {
   priority: TaskPriority
   assignee: string
   team: string
+  goal: string
   dueDate: string
 }
 
@@ -20,6 +21,7 @@ export const formLabels = {
   priority: 'Priority',
   assigneeId: 'Assignee',
   teamId: 'Team',
+  goalId: 'Goal',
   dueDate: 'Due date',
 }
 
@@ -30,6 +32,7 @@ export const formFromTask = (task: Task): TaskForm => ({
   priority: task.priority,
   assignee: task.assignee ? String(task.assignee.id) : NONE,
   team: task.team ? String(task.team.id) : NONE,
+  goal: task.goal ? String(task.goal.id) : NONE,
   dueDate: task.dueDate ?? '',
 })
 
@@ -40,6 +43,7 @@ export const emptyForm = (status: TaskStatus): TaskForm => ({
   priority: 'MEDIUM',
   assignee: NONE,
   team: NONE,
+  goal: NONE,
   dueDate: '',
 })
 
@@ -51,6 +55,7 @@ export const inputFromForm = (form: TaskForm): CreateTaskInput => ({
   priority: form.priority,
   assigneeId: form.assignee === NONE ? null : Number(form.assignee),
   teamId: form.team === NONE ? null : Number(form.team),
+  goalId: form.goal === NONE ? null : Number(form.goal),
   dueDate: form.dueDate === '' ? null : form.dueDate,
 })
 

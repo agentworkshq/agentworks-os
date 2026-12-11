@@ -10,6 +10,8 @@ export function usePermissions() {
   return {
     /** Create, edit and delete products and teams. */
     canManageProjects: isAdmin,
+    /** Create, edit and delete goals: administrators and leads. Members only link the tasks they may edit. */
+    canManageGoals: isAdmin || data?.role === 'LEAD',
     canManageMembers: (team: Team) => isAdmin || (data?.role === 'LEAD' && team.leadUserId === data.user.id),
   }
 }

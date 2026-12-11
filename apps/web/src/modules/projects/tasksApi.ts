@@ -30,6 +30,8 @@ export type Task = {
   productId: number
   productName: string
   team: { id: number; name: string } | null
+  /** The goal the task counts towards. */
+  goal: { id: number; title: string } | null
   /** A calendar date, yyyy-MM-dd. */
   dueDate: string | null
   overdue: boolean
@@ -45,6 +47,8 @@ export type TaskInput = {
   assigneeId: number | null
   teamId: number | null
   dueDate: string | null
+  /** Saving a task without a goal unlinks it. */
+  goalId: number | null
 }
 
 export type CreateTaskInput = TaskInput & { status: TaskStatus }
@@ -64,6 +68,7 @@ export type TaskFilters = {
   priority: TaskPriority | null
   assigneeId: number | null
   teamId: number | null
+  goalId: number | null
   overdue: boolean
   sort: TaskSortKey
   direction: SortDirection
@@ -77,6 +82,7 @@ function filterQuery(filters: TaskFilters, page: number) {
   if (filters.priority) params.set('priority', filters.priority)
   if (filters.assigneeId !== null) params.set('assigneeId', String(filters.assigneeId))
   if (filters.teamId !== null) params.set('teamId', String(filters.teamId))
+  if (filters.goalId !== null) params.set('goalId', String(filters.goalId))
   if (filters.overdue) params.set('overdue', 'true')
   params.set('sort', filters.sort)
   params.set('direction', filters.direction)
@@ -99,9 +105,10 @@ export const fetchProductTasks = (productId: number, filters: TaskFilters, page:
 export const fetchMyTasks = (filters: TaskFilters, page: number, signal?: AbortSignal) =>
   fetchTaskPage('/api/tasks/mine', filters, page, signal)
 
-export async function fetchBoard(productId: number, signal?: AbortSignal): Promise<Board> {
+/** The board of a product. The goal is the only filter that the board endpoint takes. */
+export async function fetchBoard(productId: number, goalId: number | null, signal?: AbortSignal): Promise<Board> {
   const { data, metadata } = await apiRequest<{ columns: Partial<Record<TaskStatus, Task[]>> }, BoardMetadata>(
-    `/api/products/${productId}/board`,
+    `/api/products/${productId}/board${goalId === null ? '' : `?goalId=${goalId}`}`,
     { signal },
   )
   return {

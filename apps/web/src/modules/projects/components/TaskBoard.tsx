@@ -17,16 +17,19 @@ import {
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Inbox, Info, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { LoadError } from '@/components/LoadError'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
+import { useGoalOptions } from '../goalQueries'
 import { useTaskPermissions } from '../permissions'
+import { useBoardGoalParam } from '../taskParams'
 import { statusLabels } from '../taskLabels'
 import { useBoard, useMoveTask } from '../taskQueries'
 import { type Board, TASK_STATUSES, type Task, type TaskStatus } from '../tasksApi'
 import { TaskCard } from './TaskCard'
+import { GoalFilter } from './TaskFilterBar'
 
 type Columns = Board['columns']
 
@@ -34,6 +37,8 @@ type TaskBoardProps = {
   productId: number
   onOpenTask: (taskId: number) => void
   onAddTask: (status: TaskStatus) => void
+  /** The control that sits at the end of the filter row. */
+  action?: ReactNode
 }
 
 const isStatus = (id: UniqueIdentifier): id is TaskStatus => typeof id === 'string'
@@ -47,9 +52,11 @@ function columnOf(id: UniqueIdentifier, columns: Columns): TaskStatus | undefine
 const findTask = (id: UniqueIdentifier, columns: Columns) =>
   TASK_STATUSES.flatMap((status) => columns[status]).find((task) => task.id === id)
 
-export function TaskBoard({ productId, onOpenTask, onAddTask }: TaskBoardProps) {
-  const board = useBoard(productId)
-  const move = useMoveTask(productId)
+export function TaskBoard({ productId, onOpenTask, onAddTask, action }: TaskBoardProps) {
+  const { goalId, setGoalId } = useBoardGoalParam()
+  const goals = useGoalOptions(productId)
+  const board = useBoard(productId, goalId)
+  const move = useMoveTask(productId, goalId)
   const { canEdit } = useTaskPermissions()
   // The columns while a card is being dragged. Otherwise the board is what the server last said.
   const [dragging, setDragging] = useState<Columns | null>(null)
@@ -66,16 +73,32 @@ export function TaskBoard({ productId, onOpenTask, onAddTask }: TaskBoardProps) 
     }),
   )
 
+  // The board endpoint takes the goal and nothing else, so that is the only filter offered.
+  const filterBar = (
+    <div className="flex flex-wrap items-center gap-3">
+      <GoalFilter goals={goals.data ?? []} goalId={goalId} onChange={setGoalId} />
+      {action && <div className="ml-auto">{action}</div>}
+    </div>
+  )
+
   if (board.isError && !board.data) {
-    return <LoadError title="The board could not be loaded" error={board.error} onRetry={() => void board.refetch()} />
+    return (
+      <div className="space-y-4">
+        {filterBar}
+        <LoadError title="The board could not be loaded" error={board.error} onRetry={() => void board.refetch()} />
+      </div>
+    )
   }
   if (!board.data) {
     return (
-      <div role="status" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <span className="sr-only">Loading board…</span>
-        {TASK_STATUSES.map((status) => (
-          <Skeleton key={status} className="h-60 w-full" />
-        ))}
+      <div className="space-y-4">
+        {filterBar}
+        <div role="status" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <span className="sr-only">Loading board…</span>
+          {TASK_STATUSES.map((status) => (
+            <Skeleton key={status} className="h-60 w-full" />
+          ))}
+        </div>
       </div>
     )
   }
@@ -180,6 +203,7 @@ export function TaskBoard({ productId, onOpenTask, onAddTask }: TaskBoardProps) 
 
   return (
     <div className="space-y-4">
+      {filterBar}
       {data.truncated && (
         <p role="status" className="flex items-start gap-2.5 rounded-lg bg-primary-soft px-3 py-2.5 text-body-md text-primary-soft-foreground">
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" />

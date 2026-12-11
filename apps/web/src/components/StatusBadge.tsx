@@ -2,13 +2,15 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 type StatusBadgeProps = {
-  tone?: 'neutral' | 'active' | 'success' | 'warning' | 'danger'
+  tone?: 'neutral' | 'muted' | 'primary' | 'active' | 'success' | 'warning' | 'danger'
   dot?: boolean
   children: ReactNode
 }
 
 const tones = {
   neutral: 'bg-muted text-secondary-foreground',
+  muted: 'bg-muted text-muted-foreground',
+  primary: 'bg-primary-soft text-primary-soft-foreground',
   active: 'bg-info-surface text-info-surface-foreground',
   warning: 'bg-warning-surface text-warning-surface-foreground',
   success: 'bg-success-surface text-success-surface-foreground',

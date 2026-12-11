@@ -5,6 +5,7 @@ import { toFormErrors } from '@/lib/formErrors'
 import { useTaskPermissions } from '../permissions'
 import { formLabels, NONE, type TaskForm } from '../taskForm'
 import { priorityLabels, statusLabels } from '../taskLabels'
+import { useGoalOptions } from '../goalQueries'
 import { useProductTeams, useTaskMembers } from '../taskQueries'
 import { TASK_PRIORITIES, TASK_STATUSES, type Task } from '../tasksApi'
 
@@ -23,6 +24,7 @@ type TaskFieldsProps = {
 export function TaskFields({ productId, form, onChange, error, disabled, task }: TaskFieldsProps) {
   const members = useTaskMembers()
   const teams = useProductTeams(productId)
+  const goals = useGoalOptions(productId)
   const { managesAll, userId } = useTaskPermissions()
   const errors = toFormErrors(error, formLabels).fields
 
@@ -32,6 +34,11 @@ export function TaskFields({ productId, form, onChange, error, disabled, task }:
     (member) => member.active && (managesAll || member.id === userId),
   )
   const hasCurrent = currentAssignee && assignable.some((member) => member.id === currentAssignee.id)
+
+  // An archived goal takes no new tasks. The goal the task already has stays selectable whatever its state.
+  const currentGoal = task?.goal
+  const linkableGoals = (goals.data ?? []).filter((goal) => goal.status !== 'ARCHIVED' || goal.id === currentGoal?.id)
+  const hasCurrentGoal = currentGoal && linkableGoals.some((goal) => goal.id === currentGoal.id)
 
   return (
     <fieldset disabled={disabled} className="min-w-0 space-y-4 disabled:opacity-90">
@@ -100,6 +107,21 @@ export function TaskFields({ productId, form, onChange, error, disabled, task }:
           {(teams.data ?? []).map((team) => (
             <SelectItem key={team.id} value={String(team.id)}>
               {team.name}
+            </SelectItem>
+          ))}
+        </SelectField>
+        <SelectField
+          label="Goal"
+          value={form.goal}
+          onValueChange={(goal) => onChange({ goal })}
+          error={errors.goalId}
+          hint={goals.isError ? 'Could not be loaded' : undefined}
+        >
+          <SelectItem value={NONE}>No goal</SelectItem>
+          {currentGoal && !hasCurrentGoal && <SelectItem value={String(currentGoal.id)}>{currentGoal.title}</SelectItem>}
+          {linkableGoals.map((goal) => (
+            <SelectItem key={goal.id} value={String(goal.id)}>
+              {goal.title}
             </SelectItem>
           ))}
         </SelectField>

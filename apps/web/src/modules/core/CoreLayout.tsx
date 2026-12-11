@@ -1,4 +1,4 @@
-import { Activity, CircleCheckBig, LayoutPanelLeft, Shapes, Users } from 'lucide-react'
+import { Activity, CircleCheckBig, Flag, LayoutPanelLeft, Shapes, Users } from 'lucide-react'
 import { Navigate, useLocation, useMatches } from 'react-router'
 import { AppLayout } from '@/components/AppLayout'
 import type { NavItem } from '@/components/Sidebar'
@@ -8,6 +8,7 @@ import { roleLabels } from './roles'
 const navItems = (isAdmin: boolean): NavItem[] => [
   { label: 'Dashboard', icon: LayoutPanelLeft, to: '/dashboard' },
   { label: 'My tasks', icon: CircleCheckBig, to: '/tasks/mine' },
+  { label: 'My goals', icon: Flag, to: '/goals' },
   { label: 'Products', icon: Shapes, to: '/products' },
   { label: 'Members', icon: Users, to: '/members' },
   // Only administrators may read the activity.

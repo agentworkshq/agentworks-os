@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toastError } from '@/lib/notify'
-import { overviewKey } from '@/lib/queryKeys'
+import { goalsKey, overviewKey } from '@/lib/queryKeys'
 import { useChange } from './queries'
 import * as api from './tasksApi'
 
@@ -8,7 +8,7 @@ const root = ['projects', 'tasks'] as const
 
 const keys = {
   all: root,
-  board: (productId: number) => [...root, 'board', productId] as const,
+  board: (productId: number, goalId: number | null) => [...root, 'board', productId, goalId] as const,
   list: (productId: number, filters: api.TaskFilters, page: number) =>
     [...root, 'list', productId, filters, page] as const,
   mine: (filters: api.TaskFilters, page: number) => [...root, 'mine', filters, page] as const,
@@ -18,16 +18,16 @@ const keys = {
   teams: (productId: number) => ['projects', 'teams', productId, 'all'] as const,
 }
 
-/** Everything that shows tasks: the board, the lists, My tasks, one task and the dashboard figures. */
-const staleAfterChange = [keys.all, overviewKey]
+/** Everything that shows tasks: the board, the lists, My tasks, one task, the goals' progress and the dashboard figures. */
+const staleAfterChange = [keys.all, goalsKey, overviewKey]
 
 /** After a delete the task itself is not reloaded: it is gone, and its panel is closing. */
-const staleAfterDelete = [[...root, 'board'], [...root, 'list'], [...root, 'mine'], overviewKey]
+const staleAfterDelete = [[...root, 'board'], [...root, 'list'], [...root, 'mine'], goalsKey, overviewKey]
 
-export function useBoard(productId: number) {
+export function useBoard(productId: number, goalId: number | null) {
   return useQuery({
-    queryKey: keys.board(productId),
-    queryFn: ({ signal }) => api.fetchBoard(productId, signal),
+    queryKey: keys.board(productId, goalId),
+    queryFn: ({ signal }) => api.fetchBoard(productId, goalId, signal),
   })
 }
 
@@ -69,7 +69,7 @@ export function useProductTeams(productId: number) {
   })
 }
 
-export const taskFormFields = ['title', 'description', 'status', 'priority', 'assigneeId', 'teamId', 'dueDate'] as const
+export const taskFormFields = ['title', 'description', 'status', 'priority', 'assigneeId', 'teamId', 'goalId', 'dueDate'] as const
 
 export function useCreateTask(productId: number) {
   return useChange({
@@ -117,9 +117,9 @@ type MoveInput = {
 }
 
 /** Moves a task and shows the result at once. A refusal puts the board back and says why. */
-export function useMoveTask(productId: number) {
+export function useMoveTask(productId: number, goalId: number | null) {
   const queryClient = useQueryClient()
-  const boardKey = keys.board(productId)
+  const boardKey = keys.board(productId, goalId)
   const mutation = useMutation({
     mutationFn: ({ task, status, position }: MoveInput) => api.moveTask(task.id, status, position),
     onError: (error, { previous }) => {

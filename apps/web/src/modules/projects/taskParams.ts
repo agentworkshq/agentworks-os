@@ -24,6 +24,7 @@ type Change = Partial<{
   priority: TaskPriority | null
   assigneeId: number | null
   teamId: number | null
+  goalId: number | null
   overdue: boolean
 }>
 
@@ -33,6 +34,7 @@ const paramOf: Record<keyof Change, string> = {
   priority: 'priority',
   assigneeId: 'assignee',
   teamId: 'team',
+  goalId: 'goal',
   overdue: 'overdue',
 }
 
@@ -52,6 +54,7 @@ export function useTaskListParams() {
     priority: oneOf(TASK_PRIORITIES, searchParams.get('priority')),
     assigneeId: positiveInteger(searchParams.get('assignee')),
     teamId: positiveInteger(searchParams.get('team')),
+    goalId: positiveInteger(searchParams.get('goal')),
     overdue: searchParams.get('overdue') === 'true',
     sort,
     direction: dir ?? firstDirection[sort],
@@ -98,11 +101,32 @@ export function useTaskListParams() {
     filters.priority !== null ||
     filters.assigneeId !== null ||
     filters.teamId !== null ||
+    filters.goalId !== null ||
     filters.overdue
 
   function clearFilters() {
-    setFilters({ search: '', status: null, priority: null, assigneeId: null, teamId: null, overdue: false })
+    setFilters({ search: '', status: null, priority: null, assigneeId: null, teamId: null, goalId: null, overdue: false })
   }
 
   return { filters, page, goToPage, useLastPageFallback, setFilters, toggleSort, hasFilters, clearFilters }
+}
+
+/** The goal that the board is limited to, kept in the address. The board takes no other filter. */
+export function useBoardGoalParam() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const goalId = positiveInteger(searchParams.get('goal'))
+
+  function setGoalId(next: number | null) {
+    setSearchParams(
+      (current) => {
+        const params = new URLSearchParams(current)
+        if (next === null) params.delete('goal')
+        else params.set('goal', String(next))
+        return params
+      },
+      { replace: true },
+    )
+  }
+
+  return { goalId, setGoalId }
 }

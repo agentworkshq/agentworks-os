@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useId, useState } from 'react'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { Team } from '../api'
+import type { Goal } from '../goalsApi'
 import { priorityLabels, statusLabels } from '../taskLabels'
 import { useTaskMembers } from '../taskQueries'
 import { TASK_PRIORITIES, TASK_STATUSES, type TaskFilters, type TaskPriority, type TaskStatus } from '../tasksApi'
@@ -18,17 +19,20 @@ type TaskFilterBarProps = {
     priority?: TaskPriority | null
     assigneeId?: number | null
     teamId?: number | null
+    goalId?: number | null
     overdue?: boolean
   }) => void
   /** Offers the assignee filter. */
   withAssignee?: boolean
   /** The teams to filter by. Without any the team filter is not offered. */
   teams?: Team[]
+  /** The goals to filter by. Without any the goal filter is not offered. */
+  goals?: Goal[]
   /** The control that sits at the end of the row. */
   children?: ReactNode
 }
 
-export function TaskFilterBar({ filters, onChange, withAssignee, teams, children }: TaskFilterBarProps) {
+export function TaskFilterBar({ filters, onChange, withAssignee, teams, goals, children }: TaskFilterBarProps) {
   const members = useTaskMembers()
 
   return (
@@ -76,6 +80,7 @@ export function TaskFilterBar({ filters, onChange, withAssignee, teams, children
             : undefined}
         />
       )}
+      {goals && <GoalFilter goals={goals} goalId={filters.goalId} onChange={(goalId) => onChange({ goalId })} />}
       <FilterSelect
         label="Due date"
         value={filters.overdue ? OVERDUE : ALL}
@@ -85,6 +90,29 @@ export function TaskFilterBar({ filters, onChange, withAssignee, teams, children
       />
       {children && <div className="ml-auto">{children}</div>}
     </div>
+  )
+}
+
+/** The "All goals" select. It is the only filter that the board endpoint takes. */
+export function GoalFilter({
+  goals,
+  goalId,
+  onChange,
+}: {
+  goals: Goal[]
+  goalId: number | null
+  onChange: (goalId: number | null) => void
+}) {
+  return (
+    <FilterSelect
+      label="Goal"
+      value={goalId === null ? ALL : String(goalId)}
+      onChange={(value) => onChange(value === ALL ? null : Number(value))}
+      allLabel="All goals"
+      options={goals.map((goal) => ({ value: String(goal.id), label: goal.title }))}
+      // A goal in the address that the list lacks stays visible.
+      extra={goalId !== null && !goals.some((goal) => goal.id === goalId) ? { value: String(goalId), label: 'Selected goal' } : undefined}
+    />
   )
 }
 
@@ -100,7 +128,7 @@ type FilterSelectProps = {
 function FilterSelect({ label, value, onChange, allLabel, options, extra }: FilterSelectProps) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={`Filter by ${label.toLowerCase()}`} className="min-w-40">
+      <SelectTrigger aria-label={`Filter by ${label.toLowerCase()}`} className="min-w-40 max-w-64">
         <SelectValue />
       </SelectTrigger>
       <SelectContent position="popper">
@@ -119,7 +147,7 @@ function FilterSelect({ label, value, onChange, allLabel, options, extra }: Filt
 const SEARCH_DELAY_MS = 300
 
 /** A search field that reports what was typed once the typing has paused. */
-function SearchBox({ value, onCommit }: { value: string; onCommit: (search: string) => void }) {
+export function SearchBox({ value, onCommit }: { value: string; onCommit: (search: string) => void }) {
   const id = useId()
   const [draft, setDraft] = useState(value)
   const [seen, setSeen] = useState(value)

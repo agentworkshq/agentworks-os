@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { Product, Team } from '../api'
+import { GoalsTab } from '../components/GoalsTab'
 import { DeleteProductDialog } from '../components/DeleteProductDialog'
 import { NewTaskDialog } from '../components/NewTaskDialog'
 import { ProductDialog } from '../components/ProductDialog'
@@ -81,7 +82,7 @@ function ProductDetail({ productId }: { productId: number }) {
   )
 }
 
-const TABS = ['board', 'list', 'teams'] as const
+const TABS = ['board', 'list', 'goals', 'teams'] as const
 type Tab = (typeof TABS)[number]
 
 const parseTab = (value: string | null): Tab => TABS.find((tab) => tab === value) ?? 'board'
@@ -148,16 +149,22 @@ function ProductContent({ product }: { product: Product }) {
         <TabsList aria-label="Views of the product">
           <TabsTrigger value="board">Board</TabsTrigger>
           <TabsTrigger value="list">List</TabsTrigger>
+          <TabsTrigger value="goals">Goals</TabsTrigger>
           <TabsTrigger value="teams">Teams</TabsTrigger>
         </TabsList>
         <TabsContent value="board">
-          <div className="flex justify-end">
-            <NewTaskButton onClick={() => setNewTask('TODO')} />
-          </div>
-          <TaskBoard productId={product.id} onOpenTask={openTask} onAddTask={setNewTask} />
+          <TaskBoard
+            productId={product.id}
+            onOpenTask={openTask}
+            onAddTask={setNewTask}
+            action={<NewTaskButton onClick={() => setNewTask('TODO')} />}
+          />
         </TabsContent>
         <TabsContent value="list">
           <TaskListTab productId={product.id} onOpenTask={openTask} onNewTask={() => setNewTask('TODO')} />
+        </TabsContent>
+        <TabsContent value="goals">
+          <GoalsTab productId={product.id} />
         </TabsContent>
         <TabsContent value="teams">
           <TeamsTab product={product} />
