@@ -106,7 +106,7 @@ SPRING_PROFILES_ACTIVE=demo DEMO_PASSWORD='choose-a-password' mvn -f apps/api sp
 
 In PowerShell, set the variables first: `$env:SPRING_PROFILES_ACTIVE='demo'; $env:DEMO_PASSWORD='choose-a-password'; mvn -f apps/api spring-boot:run`.
 
-On start it creates the organization "Demo Organization" with one admin, one product, two teams and three more members; it does nothing if they exist already. Log in as `admin@demo.example` with the password you set. The other users are `dana@demo.example`, `sam@demo.example` and `riley@demo.example`.
+On start it creates the organization "Demo Organization" with four members (one administrator, one lead and two members, all with the password you set), one product named "Demo Product", two teams (Platform and Design), 14 tasks in different statuses and two goals, one on track and one at risk, with about half of the tasks linked to them. It creates no comments, invites or activity entries. When the demo organization exists already, nothing is created again, except that each of its products that has no goals yet gets the two goals, once: with the demo tasks if the product has no tasks, otherwise by linking every second existing task to them. Log in as `admin@demo.example` with the password you set. The other users are `dana@demo.example`, `sam@demo.example` and `riley@demo.example`.
 
 The demo profile cannot be used in production: the full stack (`docker compose up --build`) always runs the production profile, and the API refuses to start when both profiles are active.
 
@@ -172,16 +172,16 @@ AI features are optional and off by default. The app works the same without them
 
 **Turn them on.** Create an API key in the [Groq console](https://console.groq.com), then set `GROQ_API_KEY` and `GROQ_MODEL` in your `.env`. The model is your choice: use any chat model your Groq account offers. AI is on only when both are set. Administrators can check the setup with the ping call (`POST /api/ai/ping`), and everybody can see whether AI is on with `GET /api/ai/status` (only administrators see the model name).
 
-**What leaves your server.** Only the text of the items a user explicitly asks the AI to work on. It is sent to Groq and handled under Groq's terms. Nothing is sent in the background. Prompts, answers and the key are never written to the logs; the audit trail records only that an AI feature was used and its name.
+**What leaves your server.** Only the text of the item a user explicitly asks the AI to work on. It is sent to Groq and handled under Groq's terms. Nothing is sent in the background. Prompts, answers and the key are never written to the logs; the audit trail records only that an AI feature was used and its name. The provider address (`GROQ_BASE_URL`) must use `https`; the API does not start with a plain `http` address, one without a host, or one that contains a user name or password.
 
-**What the features send.** Two features use AI today. Both only return suggestions: nothing is saved until you create or change something yourself. People are replaced by labels such as "Person A", and no ids, email addresses, user names or organization names are sent.
+**What the features send.** Two features use AI today. Both only return suggestions: nothing is saved until a person presses a button to create or change something. People recorded in the app are replaced by neutral labels such as "Person A", and no ids, email addresses or user names of members are sent. Text that users typed is different: names, email addresses or other personal data inside titles, descriptions, comments or the focus field are sent as written, so avoid typing personal data that you do not want to share. Answers can be wrong, and text inside the item can try to steer the AI (prompt injection) and skew what it suggests; this is why the app never saves an answer by itself.
 
-- *Task ideas for a goal* (administrators and leads, from a goal): the product name, the goal's title and description, the optional focus you type (up to 300 characters), and the titles of up to 30 tasks already on the goal. Suggestions that repeat an existing task are removed.
-- *Task summary* (any member who can read the task): the task's title, description, status, priority and due date, and up to the latest 30 comments (each cut to 600 characters), with their authors replaced by labels. A task with no description and no comments is not sent.
+- *Task ideas for a goal* (administrators and leads, from a goal) sends the product name, the goal's title and description, the optional focus you type (up to 300 characters) and the titles of up to 30 tasks already on the goal (the newest ones). It sends no dates, status, owner or task descriptions. Suggestions that repeat an existing task are removed from the answer.
+- *Task summary* (any member who can read the task) sends the task's title, description, status, priority and due date, and up to the latest 30 comments (each cut to 600 characters), with their authors replaced by labels. A task with no description and no comments is not sent.
 
 Text longer than `AI_MAX_INPUT_CHARS` is cut, and the answer says so.
 
-**Limits.** Each user may make `RATE_LIMIT_AI` calls per window, and each organization `AI_DAILY_LIMIT_PER_ORG` calls per UTC day. Text longer than `AI_MAX_INPUT_CHARS` is cut at a word, and the cut is reported to the feature. These counters are kept in memory and start again when the API restarts. Calls are not retried automatically.
+**Limits.** Each user may make `RATE_LIMIT_AI` calls per window, and each organization `AI_DAILY_LIMIT_PER_ORG` calls per UTC day. Text longer than `AI_MAX_INPUT_CHARS` is cut at a word, and the cut is reported to the feature. The daily counter of each organization and the per-user counters are kept in memory: they start again when the API restarts and are not shared between instances. A call that fails still counts. Calls are not retried automatically.
 
 **Without a key.** AI endpoints answer "AI is not configured" and nothing else changes.
 
@@ -254,8 +254,11 @@ These are plans, not promises, and none of them is built yet.
 ## Known limitations
 
 - Email addresses are not verified at signup.
-- The goal health filter looks at the first 500 goals of a product, in the chosen order, and the dashboard goal counts at the first 1000 active goals of the organization. When a limit cuts anything, the response metadata says so (`healthFilterTruncated`, `goalCountsTruncated`).
-- Rate limits, including the AI limits, are kept in memory and count per instance. They are reset when the API restarts and are not shared between several instances.
+- The goal health filter and the dashboard goal counts are computed in memory, with caps: the filter looks at the first 500 goals of a product in the chosen order, and the dashboard counts at most 1000 active goals of the organization. When a cap cuts anything, the response metadata says so (`healthFilterTruncated`, `goalCountsTruncated`).
+- Linking tasks to a goal from the goal page sends one request per task, up to 20 tasks at a time.
+- The owner and assignee pickers show the first 100 members of the organization.
+- AI suggestions and summaries can be wrong, and text in a task or goal can steer them (prompt injection). Nothing is saved until a person presses a button.
+- All rate limits, including the AI limits and the daily AI counter of each organization, are kept in memory and count per instance. They are reset when the API restarts and are not shared between several instances.
 - Login attempts are limited per email address as well as per client address, so someone can use up another person's attempts for one window.
 - A person belongs to one organization at a time.
 - Mail is sent while the request runs, and a failed email is not retried automatically. An invite can be sent again by an administrator.
