@@ -10,9 +10,11 @@ Include what you found, the steps to reproduce it, the version you tested and, i
 
 | Version | Supported |
 | --- | --- |
-| 0.1.x | Yes |
+| 0.3.x | Yes |
+| 0.2.x | No |
+| 0.1.x | No |
 
-Only the latest release of the 0.1 line receives security fixes.
+Fixes land in the latest release only.
 
 ## Known limitations
 
