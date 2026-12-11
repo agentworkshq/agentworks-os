@@ -12,7 +12,9 @@ public enum RateLimit {
     LOGIN_FAILURE_LOG,
     SIGNUP,
     FORGOT_PASSWORD,
-    RESET_PASSWORD;
+    RESET_PASSWORD,
+    /** Calls to the AI provider by one user, across all features. */
+    AI;
 
     /** Whether callers are told apart by their address even when they are logged in. */
     boolean countsByAddress() {

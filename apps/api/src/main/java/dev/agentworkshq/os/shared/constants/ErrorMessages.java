@@ -57,7 +57,16 @@ public enum ErrorMessages {
     E044(HttpStatus.BAD_REQUEST, "The goal does not belong to the product of the task"),
     E045(HttpStatus.CONFLICT, "An archived goal cannot get new tasks"),
     E046(HttpStatus.BAD_REQUEST, "Goals can be sorted by createdOn, dueDate or title"),
-    E047(HttpStatus.BAD_REQUEST, "The start date must not be after the due date");
+    E047(HttpStatus.BAD_REQUEST, "The start date must not be after the due date"),
+    E048(HttpStatus.NOT_FOUND, "AI is not configured"),
+    E049(HttpStatus.SERVICE_UNAVAILABLE,
+            "AI is not available because of a setup problem. Ask an administrator to check the AI settings"),
+    E050(HttpStatus.TOO_MANY_REQUESTS, "The AI provider is busy. Try again in %d seconds"),
+    E051(HttpStatus.SERVICE_UNAVAILABLE, "The AI provider did not answer in time. Try again later"),
+    E052(HttpStatus.BAD_GATEWAY, "The AI provider sent an answer that cannot be used"),
+    E053(HttpStatus.BAD_GATEWAY, "The AI answer was not valid JSON"),
+    E054(HttpStatus.TOO_MANY_REQUESTS, "Too many AI requests. Try again later"),
+    E055(HttpStatus.TOO_MANY_REQUESTS, "The daily AI limit of your organization is used up. Try again tomorrow (UTC)");
 
     private final HttpStatus httpStatus;
     private final String message;

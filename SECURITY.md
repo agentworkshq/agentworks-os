@@ -20,6 +20,7 @@ These are known and are not vulnerabilities to report on their own. Plan your de
 
 - **Email addresses are not verified at signup.** Anyone can sign up with an address they do not own while signup is open. Set `SIGNUP_ENABLED=false` to close it.
 - **Rate limits are kept in memory and count per instance.** They are reset when the API restarts and are not shared between instances.
+- **AI features send text to a third party.** When AI is turned on, the text of an item a user explicitly asks the AI to work on leaves your server and goes to Groq, under Groq's terms. Leave `GROQ_API_KEY` empty to keep everything on your server. The AI limits are kept in memory like the other rate limits.
 - **Login limits are per email address.** An attacker can use up someone's login attempts for one window, which blocks that person's logins until the window ends.
 - **Logs and the database must be kept private.** Application logs and the PostgreSQL database contain personal data. Restrict access to them, and to the backups of them.
 - **Forwarded headers are trusted only from private-network proxies.** With `TRUST_PROXY_HEADERS=true` the API reads the client address, scheme and host from `X-Forwarded-*` headers, and only when the request comes from a proxy on a local or private network address. Do not expose the API directly to untrusted networks while it is enabled.

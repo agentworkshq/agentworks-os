@@ -20,13 +20,15 @@ import org.springframework.validation.annotation.Validated;
  *                             forgot-password window
  * @param forgotPasswordWindow length of the forgot-password window
  * @param resetPassword        attempts to set a new password per client address and window
+ * @param ai                   calls to the AI provider per user and window
  */
 @Validated
 @ConfigurationProperties("app.rate-limit")
 record RateLimitProperties(@NotNull Duration window, @Min(1) int inviteCreate, @Min(1) int inviteAccept,
                            @Min(1) int inviteResend, @Min(1) int login, @Min(1) int signup,
                            @NotNull Duration signupWindow, @Min(1) int forgotPassword,
-                           @NotNull Duration forgotPasswordWindow, @Min(1) int resetPassword) {
+                           @NotNull Duration forgotPasswordWindow, @Min(1) int resetPassword,
+                           @Min(1) int ai) {
 
     private static final Duration RESEND_COOLDOWN = Duration.ofMinutes(1);
 
@@ -39,6 +41,7 @@ record RateLimitProperties(@NotNull Duration window, @Min(1) int inviteCreate, @
             case SIGNUP -> signup;
             case FORGOT_PASSWORD -> forgotPassword;
             case RESET_PASSWORD -> resetPassword;
+            case AI -> ai;
             case INVITE_RESEND_COOLDOWN, LOGIN_FAILURE_LOG -> 1;
         };
     }
@@ -48,7 +51,7 @@ record RateLimitProperties(@NotNull Duration window, @Min(1) int inviteCreate, @
             case SIGNUP -> signupWindow;
             case FORGOT_PASSWORD -> forgotPasswordWindow;
             case INVITE_RESEND_COOLDOWN -> RESEND_COOLDOWN;
-            case INVITE_CREATE, INVITE_ACCEPT, INVITE_RESEND, LOGIN, LOGIN_FAILURE_LOG, RESET_PASSWORD -> window;
+            case INVITE_CREATE, INVITE_ACCEPT, INVITE_RESEND, LOGIN, LOGIN_FAILURE_LOG, RESET_PASSWORD, AI -> window;
         };
     }
 }

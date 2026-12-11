@@ -14,7 +14,7 @@ class RateLimiterTest {
     private final AtomicLong time = new AtomicLong(-MINUTE / 2);
     private final RateLimiter limiter =
             new RateLimiter(new RateLimitProperties(Duration.ofMinutes(1), 2, 1, 1, 1, 1, Duration.ofHours(1), 1,
-            Duration.ofHours(1), 1), time::get);
+            Duration.ofHours(1), 1, 1), time::get);
 
     @Test
     void aNewWindowAllowsRequestsAgain() {

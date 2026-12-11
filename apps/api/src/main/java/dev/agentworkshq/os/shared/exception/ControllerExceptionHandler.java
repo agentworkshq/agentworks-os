@@ -55,7 +55,11 @@ public class ControllerExceptionHandler {
         } else {
             logClientError(error, status, request);
         }
-        return respond(status, HttpHeaders.EMPTY,
+        HttpHeaders headers = new HttpHeaders();
+        if (ex instanceof RetryAfterException retry) {
+            headers.set(HttpHeaders.RETRY_AFTER, String.valueOf(retry.getRetryAfterSeconds()));
+        }
+        return respond(status, headers,
                 ApiResponse.error(error.name(), ex.getMessage(), request.getRequestURI()));
     }
 

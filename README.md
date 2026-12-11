@@ -155,9 +155,27 @@ Defaults in the table are those of the API when the variable is not set. Where D
 | `RATE_LIMIT_FORGOT_PASSWORD` | `5` | Reset link requests per client address, and per email address, within the forgot-password window. |
 | `RATE_LIMIT_FORGOT_PASSWORD_WINDOW` | `1h` | Length of the forgot-password window. |
 | `RATE_LIMIT_RESET_PASSWORD` | `10` | Attempts to set a new password per client address and window. |
+| `RATE_LIMIT_AI` | `10` | AI calls per user and window, across all AI features. |
 | `DEMO_PASSWORD` | empty | Password of the demo users. Required with the `demo` profile. |
-| `GROQ_API_KEY` | empty | Reserved for the planned AI features. It has no effect yet. |
-| `GROQ_MODEL` | empty | Reserved for the planned AI features. It has no effect yet. |
+| `GROQ_API_KEY` | empty | Groq API key. AI is on only when this and `GROQ_MODEL` are set. See [AI features](#ai-features-optional). |
+| `GROQ_MODEL` | empty | Name of the Groq model to use. There is no default. |
+| `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | Base address of the OpenAI-compatible API. |
+| `AI_TIMEOUT_SECONDS` | `30` | Seconds to wait for the provider's answer. Connecting is cut off after 5 seconds. |
+| `AI_MAX_INPUT_CHARS` | `8000` | Most characters of the user's text sent in one call. |
+| `AI_MAX_OUTPUT_TOKENS` | `800` | Most tokens the provider may write in one answer. |
+| `AI_DAILY_LIMIT_PER_ORG` | `200` | AI calls one organization may make per UTC day. |
+
+## AI features (optional)
+
+AI features are optional and off by default. The app works the same without them.
+
+**Turn them on.** Create an API key in the [Groq console](https://console.groq.com), then set `GROQ_API_KEY` and `GROQ_MODEL` in your `.env`. The model is your choice: use any chat model your Groq account offers. AI is on only when both are set. Administrators can check the setup with the ping call (`POST /api/ai/ping`), and everybody can see whether AI is on with `GET /api/ai/status` (only administrators see the model name).
+
+**What leaves your server.** Only the text of the items a user explicitly asks the AI to work on. It is sent to Groq and handled under Groq's terms. Nothing is sent in the background. Prompts, answers and the key are never written to the logs; the audit trail records only that an AI feature was used and its name.
+
+**Limits.** Each user may make `RATE_LIMIT_AI` calls per window, and each organization `AI_DAILY_LIMIT_PER_ORG` calls per UTC day. Text longer than `AI_MAX_INPUT_CHARS` is cut at a word, and the cut is reported to the feature. These counters are kept in memory and start again when the API restarts. Calls are not retried automatically.
+
+**Without a key.** AI endpoints answer "AI is not configured" and nothing else changes.
 
 ## Behind a reverse proxy
 
@@ -222,13 +240,13 @@ The API tests start PostgreSQL in a container. The web app has no automated test
 These are plans, not promises, and none of them is built yet.
 
 - **Subtasks**, **labels**, **attachments** and **notifications** for tasks in the Projects module.
-- **AI features** using Groq. The `GROQ_*` variables and the `ai` package are placeholders for this work.
+- **AI features** using Groq. The provider layer and its limits are in place; the features that use it are planned.
 - **Sales** and **Tech** modules.
 
 ## Known limitations
 
 - Email addresses are not verified at signup.
-- Rate limits are kept in memory and count per instance. They are reset when the API restarts and are not shared between several instances.
+- Rate limits, including the AI limits, are kept in memory and count per instance. They are reset when the API restarts and are not shared between several instances.
 - Login attempts are limited per email address as well as per client address, so someone can use up another person's attempts for one window.
 - A person belongs to one organization at a time.
 - Mail is sent while the request runs, and a failed email is not retried automatically. An invite can be sent again by an administrator.
