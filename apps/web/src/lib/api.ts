@@ -8,13 +8,22 @@ export class ApiException extends Error {
   readonly httpStatus: number
   readonly errorCode: string | undefined
   readonly errors: ApiError[]
+  /** Seconds to wait before trying again, from the Retry-After header of a refusal. */
+  readonly retryAfterSeconds: number | undefined
 
-  constructor(httpStatus: number, errorCode: string | undefined, message: string, errors: ApiError[] = []) {
+  constructor(
+    httpStatus: number,
+    errorCode: string | undefined,
+    message: string,
+    errors: ApiError[] = [],
+    retryAfterSeconds?: number,
+  ) {
     super(message)
     this.name = 'ApiException'
     this.httpStatus = httpStatus
     this.errorCode = errorCode
     this.errors = errors
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 
@@ -33,6 +42,12 @@ function readCookie(name: string): string | undefined {
   const prefix = `${name}=`
   const cookie = document.cookie.split('; ').find((entry) => entry.startsWith(prefix))
   return cookie && decodeURIComponent(cookie.slice(prefix.length))
+}
+
+/** The wait the server asks for, in whole seconds, when it sends one. */
+function retryAfterOf(response: Response): number | undefined {
+  const value = response.headers.get('Retry-After')
+  return value && /^\d{1,6}$/.test(value.trim()) ? Number(value) : undefined
 }
 
 /** Calls the API. A 204 response has no data, so use `void` as the type for it. */
@@ -69,6 +84,7 @@ export async function apiRequest<T, M = PageMetadata>(
       envelope?.errorCode,
       envelope?.message ?? 'The request failed. Please try again.',
       envelope?.errors,
+      retryAfterOf(response),
     )
   }
   if (!envelope) {

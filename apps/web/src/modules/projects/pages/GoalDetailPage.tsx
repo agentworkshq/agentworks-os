@@ -1,5 +1,5 @@
-import { FolderOpen, Link2, ListChecks, Pencil, SearchX, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { FolderOpen, Link2, ListChecks, Pencil, SearchX, Sparkles, Trash2 } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { DataTable, type DataTableColumn } from '@/components/DataTable'
 import { EmptyState } from '@/components/EmptyState'
@@ -32,10 +32,16 @@ import { TaskPanel } from '../components/TaskPanel'
 import { goalStatusLabels } from '../goalLabels'
 import { useGoal, useSaveGoal } from '../goalQueries'
 import { GOAL_STATUSES, type Goal, type GoalStatus } from '../goalsApi'
+import { useAiEnabled } from '../aiQueries'
 import { usePermissions } from '../permissions'
 import { isNotFound, useProduct } from '../queries'
 import { useProductTasks } from '../taskQueries'
 import type { Task, TaskFilters } from '../tasksApi'
+
+// Loaded when first opened, so that it stays out of the main bundle.
+const SuggestTasksDialog = lazy(async () => ({
+  default: (await import('../components/SuggestTasksDialog')).SuggestTasksDialog,
+}))
 
 export function GoalDetailPage() {
   const { id } = useParams()
@@ -88,11 +94,12 @@ const linkedTaskFilters = (goalId: number): TaskFilters => ({
 })
 
 function GoalContent({ goal }: { goal: Goal }) {
-  const [dialog, setDialog] = useState<'edit' | 'delete' | 'link' | null>(null)
+  const [dialog, setDialog] = useState<'edit' | 'delete' | 'link' | 'suggest' | null>(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const product = useProduct(goal.productId)
   const { canManageGoals } = usePermissions()
+  const aiEnabled = useAiEnabled()
   const save = useSaveGoal(goal.productId, goal.id)
   const openTaskId = (() => {
     const value = searchParams.get('task')
@@ -198,11 +205,22 @@ function GoalContent({ goal }: { goal: Goal }) {
         <DetailsCard goal={goal} />
       </div>
 
-      <LinkedTasks goal={goal} archived={archived} onOpenTask={openTask} onLink={() => setDialog('link')} />
+      <LinkedTasks
+        goal={goal}
+        archived={archived}
+        onOpenTask={openTask}
+        onLink={() => setDialog('link')}
+        onSuggest={canManageGoals && aiEnabled ? () => setDialog('suggest') : undefined}
+      />
 
       {openTaskId !== null && <TaskPanel taskId={openTaskId} onClose={() => openTask(null)} />}
       {dialog === 'edit' && <GoalDialog productId={goal.productId} goal={goal} onClose={close} />}
       {dialog === 'link' && <LinkTasksDialog goal={goal} onClose={close} />}
+      {dialog === 'suggest' && canManageGoals && aiEnabled && (
+        <Suspense fallback={null}>
+          <SuggestTasksDialog goal={goal} onClose={close} />
+        </Suspense>
+      )}
       {dialog === 'delete' && (
         <DeleteGoalDialog
           goal={goal}
@@ -290,9 +308,11 @@ type LinkedTasksProps = {
   archived: boolean
   onOpenTask: (taskId: number) => void
   onLink: () => void
+  /** Set only for people who may use the AI task ideas, and only when AI is set up. */
+  onSuggest?: () => void
 }
 
-function LinkedTasks({ goal, archived, onOpenTask, onLink }: LinkedTasksProps) {
+function LinkedTasks({ goal, archived, onOpenTask, onLink, onSuggest }: LinkedTasksProps) {
   const { page, goToPage, useLastPageFallback } = usePageParam()
   const tasks = useProductTasks(goal.productId, linkedTaskFilters(goal.id), page)
   const isPastEnd = useLastPageFallback(tasks.data?.metadata)
@@ -328,6 +348,19 @@ function LinkedTasks({ goal, archived, onOpenTask, onLink }: LinkedTasksProps) {
     </Button>
   )
 
+  const suggestButton = onSuggest && (
+    <Button
+      size="lg"
+      variant="secondary"
+      disabled={archived}
+      title={archived ? 'An archived goal takes no new tasks' : undefined}
+      onClick={onSuggest}
+    >
+      <Sparkles aria-hidden />
+      Suggest tasks
+    </Button>
+  )
+
   let content
   if (tasks.isError && !tasks.data) {
     content = <LoadError title="Tasks could not be loaded" error={tasks.error} onRetry={() => void tasks.refetch()} />
@@ -338,7 +371,10 @@ function LinkedTasks({ goal, archived, onOpenTask, onLink }: LinkedTasksProps) {
         title="No tasks linked to this goal yet"
         description="Link tasks of this product to follow their progress here."
       >
-        {linkButton}
+        <div className="flex flex-wrap justify-center gap-2">
+          {linkButton}
+          {suggestButton}
+        </div>
       </EmptyState>
     )
   } else {
@@ -374,7 +410,12 @@ function LinkedTasks({ goal, archived, onOpenTask, onLink }: LinkedTasksProps) {
         <h2 id="linked-heading" className="text-headline-sm">
           Linked tasks
         </h2>
-        {hasTasks && linkButton}
+        {hasTasks && (
+          <div className="flex flex-wrap items-center gap-2">
+            {suggestButton}
+            {linkButton}
+          </div>
+        )}
       </div>
       {content}
     </section>
