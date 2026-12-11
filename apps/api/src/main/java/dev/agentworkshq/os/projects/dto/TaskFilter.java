@@ -10,6 +10,7 @@ public record TaskFilter(
         TaskPriority priority,
         Long assigneeId,
         Long teamId,
+        Long goalId,
         LocalDate dueBefore,
         Boolean overdue,
         String search

@@ -6,7 +6,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
-/** The status defaults to TODO and the priority to MEDIUM. The reporter is always the caller. */
+/**
+ * The status defaults to TODO and the priority to MEDIUM. The reporter is always the caller. The goal,
+ * when given, must be an unarchived goal of the same product.
+ */
 public record CreateTaskRequest(
         @NotBlank @Size(max = 200) String title,
         @Size(max = 10000) String description,
@@ -14,5 +17,6 @@ public record CreateTaskRequest(
         TaskPriority priority,
         Long assigneeId,
         Long teamId,
+        Long goalId,
         LocalDate dueDate
 ) {}

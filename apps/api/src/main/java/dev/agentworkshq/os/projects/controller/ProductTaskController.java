@@ -51,18 +51,23 @@ public class ProductTaskController {
             useReturnTypeSchema = true,
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = TaskApiExamples.TASK_CREATED)))
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid input",
-            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
-                    value = TaskApiExamples.INVALID_TASK)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400",
+            description = "Invalid input, or a goal of another product",
+            content = @Content(mediaType = JSON, examples = {
+                    @ExampleObject(name = "invalid input", value = TaskApiExamples.INVALID_TASK),
+                    @ExampleObject(name = "goal of another product", value = TaskApiExamples.GOAL_OF_OTHER_PRODUCT)}))
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not logged in",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = ProjectApiExamples.UNAUTHENTICATED)))
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Not allowed, or CSRF token missing",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = ProjectApiExamples.FORBIDDEN)))
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No such product or team in the organization",
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No such product, team or goal in the organization",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = ProjectApiExamples.PRODUCT_NOT_FOUND)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The goal is archived",
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = TaskApiExamples.GOAL_ARCHIVED)))
     @PostMapping("/tasks")
     public ResponseEntity<ApiResponse<TaskResponse>> create(@PathVariable Long productId,
                                                             @Valid @RequestBody CreateTaskRequest request) {
@@ -92,6 +97,7 @@ public class ProductTaskController {
             @RequestParam(required = false) TaskPriority priority,
             @RequestParam(required = false) Long assigneeId,
             @RequestParam(required = false) Long teamId,
+            @RequestParam(required = false) Long goalId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dueBefore,
             @RequestParam(required = false) Boolean overdue,
             @RequestParam(required = false) @Size(max = 200) String search,
@@ -102,7 +108,7 @@ public class ProductTaskController {
             @RequestParam(defaultValue = Paging.DEFAULT_SIZE)
             @Min(value = 1, message = "E019") @Max(value = Paging.MAX_SIZE, message = "E019") int size) {
         Page<TaskResponse> result = taskService.list(productId,
-                new TaskFilter(status, priority, assigneeId, teamId, dueBefore, overdue, search),
+                new TaskFilter(status, priority, assigneeId, teamId, goalId, dueBefore, overdue, search),
                 sort, direction, PageRequest.of(page, size));
         return ResponseEntity.ok(ApiResponse.success("Tasks retrieved successfully",
                 result.getContent(), PageMetadata.from(result)));
@@ -121,8 +127,9 @@ public class ProductTaskController {
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = ProjectApiExamples.PRODUCT_NOT_FOUND)))
     @GetMapping("/board")
-    public ResponseEntity<ApiResponse<BoardResponse>> board(@PathVariable Long productId) {
-        TaskService.Board board = taskService.board(productId);
+    public ResponseEntity<ApiResponse<BoardResponse>> board(@PathVariable Long productId,
+            @RequestParam(required = false) Long goalId) {
+        TaskService.Board board = taskService.board(productId, goalId);
         return ResponseEntity.ok(ApiResponse.success("Board retrieved successfully", board.data(), board.metadata()));
     }
 

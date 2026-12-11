@@ -18,6 +18,14 @@ import org.springframework.data.repository.query.Param;
 /** Every read is limited to one organization, which a task belongs to through its product. */
 public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificationExecutor<Task> {
 
+    /** Column by column in the order of the statuses, then by position. */
+    String BOARD_ORDER = """
+             order by case t.status
+                when dev.agentworkshq.os.projects.entity.TaskStatus.TODO then 0
+                when dev.agentworkshq.os.projects.entity.TaskStatus.IN_PROGRESS then 1
+                when dev.agentworkshq.os.projects.entity.TaskStatus.IN_REVIEW then 2
+                else 3 end, t.position, t.id""";
+
     Optional<Task> findByIdAndProductOrgId(Long id, Long orgId);
 
     /** Only the product, so that no task is loaded before the product's tasks are locked. */
@@ -53,15 +61,17 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
     int nextPosition(@Param("productId") Long productId, @Param("status") TaskStatus status);
 
     /** The tasks of a product column by column, in the order of the statuses, then by position. */
-    @Query("""
-            select t from Task t
-            where t.product.id = :productId
-            order by case t.status
-                when dev.agentworkshq.os.projects.entity.TaskStatus.TODO then 0
-                when dev.agentworkshq.os.projects.entity.TaskStatus.IN_PROGRESS then 1
-                when dev.agentworkshq.os.projects.entity.TaskStatus.IN_REVIEW then 2
-                else 3 end, t.position, t.id""")
+    @Query("select t from Task t where t.product.id = :productId " + BOARD_ORDER)
     List<Task> findBoard(@Param("productId") Long productId, Pageable pageable);
+
+    /** Like {@link #findBoard}, limited to the tasks of one goal. */
+    @Query("select t from Task t where t.product.id = :productId and t.goalId = :goalId " + BOARD_ORDER)
+    List<Task> findBoardOfGoal(@Param("productId") Long productId, @Param("goalId") Long goalId, Pageable pageable);
+
+    /** Takes every task off a goal. A bulk update, so the update time is set here. */
+    @Modifying(flushAutomatically = true)
+    @Query("update Task t set t.goalId = null, t.updatedOn = :now where t.goalId = :goalId")
+    int unlinkGoal(@Param("goalId") Long goalId, @Param("now") Instant now);
 
     /** Marks all tasks of a product as deleted. A bulk update, so the update time is set here. */
     @Modifying(flushAutomatically = true)

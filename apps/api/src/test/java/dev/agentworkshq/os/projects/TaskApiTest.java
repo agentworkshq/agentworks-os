@@ -707,7 +707,7 @@ class TaskApiTest {
         }
         JsonNode data = jsonMapper.readTree(responses.get(0)).path("data");
         assertThat(data.propertyNames()).containsExactlyInAnyOrder("id", "title", "description", "status",
-                "priority", "assignee", "reporter", "productId", "productName", "team", "dueDate", "overdue",
+                "priority", "assignee", "reporter", "productId", "productName", "team", "goal", "dueDate", "overdue",
                 "position", "createdOn", "updatedOn");
         assertThat(data.path("assignee").propertyNames()).containsExactlyInAnyOrder("id", "name", "active");
         assertThat(data.path("reporter").propertyNames()).containsExactlyInAnyOrder("id", "name");

@@ -276,7 +276,9 @@ class TeamMoveAndDashboardApiTest extends ApiTestSupport {
         read(admin, "/api/dashboard/summary")
                 .andExpect(jsonPath("$.data.openTasks").value(0))
                 .andExpect(jsonPath("$.data.overdueTasks").value(0))
-                .andExpect(jsonPath("$.data.myOpenTasks").value(0));
+                .andExpect(jsonPath("$.data.myOpenTasks").value(0))
+                .andExpect(jsonPath("$.data.activeGoals").value(0))
+                .andExpect(jsonPath("$.data.atRiskGoals").value(0));
     }
 
     /** The due date is an SQL expression, or null for none. */

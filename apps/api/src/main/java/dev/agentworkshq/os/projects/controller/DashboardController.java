@@ -25,7 +25,7 @@ public class DashboardController {
         this.dashboardService = dashboardService;
     }
 
-    @Operation(summary = "Count the products, teams, active members and pending invites of the organization")
+    @Operation(summary = "Count the products, teams, members, invites, tasks and goals of the organization")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Summary",
             useReturnTypeSchema = true,
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",

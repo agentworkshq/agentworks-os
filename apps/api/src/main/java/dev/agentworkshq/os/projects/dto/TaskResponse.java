@@ -17,6 +17,7 @@ public record TaskResponse(
         Long productId,
         String productName,
         Team team,
+        Goal goal,
         LocalDate dueDate,
         boolean overdue,
         int position,
@@ -30,4 +31,7 @@ public record TaskResponse(
     public record Reporter(Long id, String name) {}
 
     public record Team(Long id, String name) {}
+
+    /** The goal the task counts towards, or {@code null} for a task without one. */
+    public record Goal(Long id, String title) {}
 }

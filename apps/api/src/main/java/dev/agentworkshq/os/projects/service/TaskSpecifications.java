@@ -46,6 +46,9 @@ final class TaskSpecifications {
             if (filter.teamId() != null) {
                 where.add(cb.equal(root.get("teamId"), filter.teamId()));
             }
+            if (filter.goalId() != null) {
+                where.add(cb.equal(root.get("goalId"), filter.goalId()));
+            }
             if (filter.dueBefore() != null) {
                 where.add(cb.lessThan(root.<LocalDate>get("dueDate"), filter.dueBefore()));
             }

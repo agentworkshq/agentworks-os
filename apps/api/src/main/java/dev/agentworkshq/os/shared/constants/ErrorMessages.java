@@ -51,7 +51,13 @@ public enum ErrorMessages {
     E038(HttpStatus.BAD_REQUEST, "The team does not belong to the product of the task"),
     E039(HttpStatus.BAD_REQUEST, "Tasks can be sorted by createdOn, dueDate or priority"),
     E040(HttpStatus.BAD_REQUEST, "The sort direction must be asc or desc"),
-    E041(HttpStatus.NOT_FOUND, "Comment not found");
+    E041(HttpStatus.NOT_FOUND, "Comment not found"),
+    E042(HttpStatus.NOT_FOUND, "Goal not found"),
+    E043(HttpStatus.BAD_REQUEST, "The goal owner must be an active member of the organization"),
+    E044(HttpStatus.BAD_REQUEST, "The goal does not belong to the product of the task"),
+    E045(HttpStatus.CONFLICT, "An archived goal cannot get new tasks"),
+    E046(HttpStatus.BAD_REQUEST, "Goals can be sorted by createdOn, dueDate or title"),
+    E047(HttpStatus.BAD_REQUEST, "The start date must not be after the due date");
 
     private final HttpStatus httpStatus;
     private final String message;

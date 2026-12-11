@@ -1,10 +1,12 @@
 package dev.agentworkshq.os.projects.service;
 
 import dev.agentworkshq.os.core.service.CurrentUserContext;
+import dev.agentworkshq.os.projects.entity.Goal;
 import dev.agentworkshq.os.projects.entity.Product;
 import dev.agentworkshq.os.projects.entity.Task;
 import dev.agentworkshq.os.projects.entity.TaskComment;
 import dev.agentworkshq.os.projects.entity.Team;
+import dev.agentworkshq.os.projects.repository.GoalRepository;
 import dev.agentworkshq.os.projects.repository.ProductRepository;
 import dev.agentworkshq.os.projects.repository.TaskCommentRepository;
 import dev.agentworkshq.os.projects.repository.TaskRepository;
@@ -25,15 +27,17 @@ class ProjectLookup implements TeamLookup {
     private final TeamRepository teamRepository;
     private final TaskRepository taskRepository;
     private final TaskCommentRepository commentRepository;
+    private final GoalRepository goalRepository;
     private final CurrentUserContext currentUser;
 
     ProjectLookup(ProductRepository productRepository, TeamRepository teamRepository,
                   TaskRepository taskRepository, TaskCommentRepository commentRepository,
-                  CurrentUserContext currentUser) {
+                  GoalRepository goalRepository, CurrentUserContext currentUser) {
         this.productRepository = productRepository;
         this.teamRepository = teamRepository;
         this.taskRepository = taskRepository;
         this.commentRepository = commentRepository;
+        this.goalRepository = goalRepository;
         this.currentUser = currentUser;
     }
 
@@ -76,6 +80,16 @@ class ProjectLookup implements TeamLookup {
     Long productIdOfTask(Long id) {
         return taskRepository.findProductIdByIdAndOrgId(id, currentUser.orgId())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E036));
+    }
+
+    Goal goal(Long id) {
+        return goalRepository.findByIdAndProductOrgId(id, currentUser.orgId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E042));
+    }
+
+    Goal goalForUpdate(Long id) {
+        return goalRepository.lockByIdAndOrgId(id, currentUser.orgId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E042));
     }
 
     TaskComment comment(Long id) {

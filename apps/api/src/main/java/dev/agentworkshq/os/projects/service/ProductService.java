@@ -5,6 +5,7 @@ import dev.agentworkshq.os.core.service.CurrentUserContext;
 import dev.agentworkshq.os.projects.dto.ProductRequest;
 import dev.agentworkshq.os.projects.dto.ProductResponse;
 import dev.agentworkshq.os.projects.entity.Product;
+import dev.agentworkshq.os.projects.repository.GoalRepository;
 import dev.agentworkshq.os.projects.repository.ProductRepository;
 import dev.agentworkshq.os.projects.repository.TaskCommentRepository;
 import dev.agentworkshq.os.projects.repository.TaskRepository;
@@ -24,18 +25,20 @@ public class ProductService {
     private final TeamRepository teamRepository;
     private final TaskRepository taskRepository;
     private final TaskCommentRepository commentRepository;
+    private final GoalRepository goalRepository;
     private final ProjectLookup lookup;
     private final ProjectAccess access;
     private final CurrentUserContext currentUser;
     private final ActivityLogger activityLogger;
 
     ProductService(ProductRepository productRepository, TeamRepository teamRepository, TaskRepository taskRepository,
-                   TaskCommentRepository commentRepository, ProjectLookup lookup, ProjectAccess access,
-                   CurrentUserContext currentUser, ActivityLogger activityLogger) {
+                   TaskCommentRepository commentRepository, GoalRepository goalRepository, ProjectLookup lookup,
+                   ProjectAccess access, CurrentUserContext currentUser, ActivityLogger activityLogger) {
         this.productRepository = productRepository;
         this.teamRepository = teamRepository;
         this.taskRepository = taskRepository;
         this.commentRepository = commentRepository;
+        this.goalRepository = goalRepository;
         this.lookup = lookup;
         this.access = access;
         this.currentUser = currentUser;
@@ -74,7 +77,7 @@ public class ProductService {
         return ProjectMapper.toResponse(product);
     }
 
-    /** Marks the product and its tasks as deleted. Refused while it still has teams. */
+    /** Marks the product, its goals and its tasks as deleted. Refused while it still has teams. */
     @Transactional
     public void delete(Long id) {
         Product product = lookup.productForUpdate(id);
@@ -86,6 +89,8 @@ public class ProductService {
         // The comments first: they are found through their tasks, which are hidden once deleted.
         commentRepository.softDeleteByProductId(product.getId(), now);
         taskRepository.softDeleteByProductId(product.getId(), now);
+        // The goals after the tasks: whoever links a task to a goal holds the task first and then the goal.
+        goalRepository.softDeleteByProductId(product.getId(), now);
         product.setDeleted(true);
         log(ProjectActivityAction.PRODUCT_DELETED, product);
     }

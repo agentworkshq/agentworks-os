@@ -30,6 +30,10 @@ public class Task extends BaseEntity {
     @Column(name = "TEAM_ID")
     private Long teamId;
 
+    /** A goal of the same product, or {@code null}. */
+    @Column(name = "GOAL_ID")
+    private Long goalId;
+
     @Column(name = "TITLE", nullable = false, length = 200)
     private String title;
 

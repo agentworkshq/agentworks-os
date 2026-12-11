@@ -62,6 +62,13 @@ class ProjectAccess {
         }
     }
 
+    /** Only administrators and leads create, change, delete and close goals. Members only read them. */
+    void requireGoalManager() {
+        if (currentUser.role() == Role.MEMBER) {
+            throw new ForbiddenException(ErrorMessages.E004);
+        }
+    }
+
     /** Only administrators and leads delete tasks. */
     void requireTaskManager() {
         if (!managesAllTasks()) {

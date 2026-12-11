@@ -9,6 +9,8 @@ import dev.agentworkshq.os.projects.dto.MoveTaskRequest;
 import dev.agentworkshq.os.projects.dto.TaskFilter;
 import dev.agentworkshq.os.projects.dto.TaskResponse;
 import dev.agentworkshq.os.projects.dto.UpdateTaskRequest;
+import dev.agentworkshq.os.projects.entity.Goal;
+import dev.agentworkshq.os.projects.entity.GoalStatus;
 import dev.agentworkshq.os.projects.entity.Product;
 import dev.agentworkshq.os.projects.entity.Task;
 import dev.agentworkshq.os.projects.entity.TaskPriority;
@@ -73,6 +75,7 @@ public class TaskService {
         access.requireMayAssign(request.assigneeId(), null);
         requireActiveAssignee(request.assigneeId());
         requireTeamOfProduct(request.teamId(), product.getId());
+        requireLinkableGoal(request.goalId(), product.getId());
         Task task = new Task();
         task.setProduct(product);
         task.setReporterUserId(currentUser.userId());
@@ -81,11 +84,15 @@ public class TaskService {
         task.setPosition(taskRepository.nextPosition(product.getId(), task.getStatus()));
         task.setAssigneeUserId(request.assigneeId());
         task.setTeamId(request.teamId());
+        task.setGoalId(request.goalId());
         applyDetails(task, request.title(), request.description(), request.dueDate());
         taskRepository.saveAndFlush(task);
         activityLogger.log(ProjectActivityAction.TASK_CREATED, "task " + task.getId() + ", product " + product.getId());
         if (task.getAssigneeUserId() != null) {
             logAssigned(task);
+        }
+        if (task.getGoalId() != null) {
+            logGoalChanged(task);
         }
         return mapper.toResponse(task);
     }
@@ -103,10 +110,13 @@ public class TaskService {
         return find(null, currentUser.userId(), filter, sort, direction, pageable);
     }
 
+    /** @param goalId only the tasks of this goal, or {@code null} for all tasks of the product */
     @Transactional(readOnly = true)
-    public Board board(Long productId) {
+    public Board board(Long productId, Long goalId) {
         Product product = lookup.product(productId);
-        List<Task> tasks = taskRepository.findBoard(product.getId(), PageRequest.of(0, BOARD_LIMIT + 1));
+        PageRequest limit = PageRequest.of(0, BOARD_LIMIT + 1);
+        List<Task> tasks = goalId == null ? taskRepository.findBoard(product.getId(), limit)
+                : taskRepository.findBoardOfGoal(product.getId(), goalId, limit);
         boolean truncated = tasks.size() > BOARD_LIMIT;
         List<Task> shown = truncated ? tasks.subList(0, BOARD_LIMIT) : tasks;
         Map<TaskStatus, List<TaskResponse>> columns = new EnumMap<>(TaskStatus.class);
@@ -138,8 +148,14 @@ public class TaskService {
         if (!Objects.equals(request.teamId(), task.getTeamId())) {
             requireTeamOfProduct(request.teamId(), task.getProduct().getId());
         }
+        // Likewise a goal that was archived after the link was made does not stop the task from changing.
+        boolean goalChanged = !Objects.equals(request.goalId(), task.getGoalId());
+        if (goalChanged) {
+            requireLinkableGoal(request.goalId(), task.getProduct().getId());
+        }
         task.setAssigneeUserId(request.assigneeId());
         task.setTeamId(request.teamId());
+        task.setGoalId(request.goalId());
         task.setPriority(request.priority());
         applyDetails(task, request.title(), request.description(), request.dueDate());
         // Written now, so that the response carries the new update time.
@@ -147,6 +163,9 @@ public class TaskService {
         activityLogger.log(ProjectActivityAction.TASK_UPDATED, "task " + task.getId());
         if (assigneeChanged) {
             logAssigned(task);
+        }
+        if (goalChanged) {
+            logGoalChanged(task);
         }
         return mapper.toResponse(task);
     }
@@ -238,6 +257,24 @@ public class TaskService {
         }
     }
 
+    /**
+     * A new link needs a goal of the same product that is not archived. The goal is locked, so that it
+     * cannot be deleted while the task is being linked to it. A goal of another organization or a
+     * deleted one is reported as missing. {@code null} stands for no goal and is always fine.
+     */
+    private void requireLinkableGoal(Long goalId, Long productId) {
+        if (goalId == null) {
+            return;
+        }
+        Goal goal = lookup.goalForUpdate(goalId);
+        if (!goal.getProduct().getId().equals(productId)) {
+            throw new ServiceException(ErrorMessages.E044);
+        }
+        if (goal.getStatus() == GoalStatus.ARCHIVED) {
+            throw new ServiceException(ErrorMessages.E045);
+        }
+    }
+
     private static void applyDetails(Task task, String title, String description, LocalDate dueDate) {
         task.setTitle(title.strip());
         task.setDescription(ProjectMapper.optionalText(description));
@@ -250,6 +287,11 @@ public class TaskService {
                 column.get(i).setPosition(i);
             }
         }
+    }
+
+    private void logGoalChanged(Task task) {
+        activityLogger.log(ProjectActivityAction.TASK_GOAL_CHANGED, "task " + task.getId() + ", goal "
+                + (task.getGoalId() == null ? "none" : task.getGoalId()));
     }
 
     private void logAssigned(Task task) {

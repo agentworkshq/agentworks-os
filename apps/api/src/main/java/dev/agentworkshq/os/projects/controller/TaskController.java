@@ -64,6 +64,7 @@ public class TaskController {
             @RequestParam(required = false) TaskStatus status,
             @RequestParam(required = false) TaskPriority priority,
             @RequestParam(required = false) Long teamId,
+            @RequestParam(required = false) Long goalId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dueBefore,
             @RequestParam(required = false) Boolean overdue,
             @RequestParam(required = false) @Size(max = 200) String search,
@@ -74,7 +75,7 @@ public class TaskController {
             @RequestParam(defaultValue = Paging.DEFAULT_SIZE)
             @Min(value = 1, message = "E019") @Max(value = Paging.MAX_SIZE, message = "E019") int size) {
         Page<TaskResponse> result = taskService.mine(
-                new TaskFilter(status, priority, null, teamId, dueBefore, overdue, search),
+                new TaskFilter(status, priority, null, teamId, goalId, dueBefore, overdue, search),
                 sort, direction, PageRequest.of(page, size));
         return ResponseEntity.ok(ApiResponse.success("Tasks retrieved successfully",
                 result.getContent(), PageMetadata.from(result)));
@@ -103,18 +104,23 @@ public class TaskController {
             useReturnTypeSchema = true,
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = TaskApiExamples.TASK_UPDATED)))
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid input, assignee or team",
-            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
-                    value = TaskApiExamples.INVALID_ASSIGNEE)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400",
+            description = "Invalid input, assignee, team or goal",
+            content = @Content(mediaType = JSON, examples = {
+                    @ExampleObject(name = "invalid assignee", value = TaskApiExamples.INVALID_ASSIGNEE),
+                    @ExampleObject(name = "goal of another product", value = TaskApiExamples.GOAL_OF_OTHER_PRODUCT)}))
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not logged in",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = ProjectApiExamples.UNAUTHENTICATED)))
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Not allowed, or CSRF token missing",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = ProjectApiExamples.FORBIDDEN)))
-    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No such task or team in the organization",
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "No such task, team or goal in the organization",
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
                     value = TaskApiExamples.TASK_NOT_FOUND)))
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "409", description = "The goal is archived",
+            content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
+                    value = TaskApiExamples.GOAL_ARCHIVED)))
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<TaskResponse>> update(@PathVariable Long id,
                                                             @Valid @RequestBody UpdateTaskRequest request) {

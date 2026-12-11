@@ -14,6 +14,7 @@ final class TaskApiExamples {
             + "\"assignee\": {\"id\": 3, \"name\": \"Jane Doe\", \"active\": true}, "
             + "\"reporter\": {\"id\": 2, \"name\": \"John Smith\"}, \"productId\": 1, "
             + "\"productName\": \"Mobile App\", \"team\": {\"id\": 1, \"name\": \"Mobile Core\"}, "
+            + "\"goal\": {\"id\": 1, \"title\": \"Ship version 1\"}, "
             + "\"dueDate\": \"2026-10-01\", \"overdue\": false, \"position\": 0, "
             + "\"createdOn\": " + TIME + ", \"updatedOn\": " + TIME + "}";
 
@@ -37,7 +38,13 @@ final class TaskApiExamples {
     static final String TEAM_OF_OTHER_PRODUCT = ERROR + "\"errorCode\": \"E038\", "
             + "\"message\": \"The team does not belong to the product of the task\", "
             + "\"path\": \"/api/products/1/tasks\"}";
-    static final String INVALID_SORT = ERROR + "\"errorCode\": \"E039\", "
+    static final String GOAL_OF_OTHER_PRODUCT = ERROR + "\"errorCode\": \"E044\", "
+            + "\"message\": \"The goal does not belong to the product of the task\", "
+            + "\"path\": \"/api/products/1/tasks\"}";
+    static final String GOAL_ARCHIVED = ERROR + "\"errorCode\": \"E045\", "
+            + "\"message\": \"An archived goal cannot get new tasks\", "
+            + "\"path\": \"/api/tasks/1\"}";
+    static final String INVALID_SORT =ERROR + "\"errorCode\": \"E039\", "
             + "\"message\": \"Tasks can be sorted by createdOn, dueDate or priority\", "
             + "\"path\": \"/api/products/1/tasks\"}";
     static final String INVALID_TASK = ERROR + "\"errorCode\": \"E005\", \"message\": \"Validation failed\", "

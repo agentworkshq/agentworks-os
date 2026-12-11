@@ -35,7 +35,7 @@ final class ProjectApiExamples {
     static final String MEMBER_MOVED = SUCCESS + "Team member moved successfully\", \"data\": " + MEMBER + END;
     static final String SUMMARY = SUCCESS + "Summary retrieved successfully\", \"data\": "
             + "{\"products\": 3, \"teams\": 5, \"activeMembers\": 12, \"pendingInvites\": 2, "
-            + "\"openTasks\": 27, \"overdueTasks\": 4, \"myOpenTasks\": 6}" + END;
+            + "\"openTasks\": 27, \"overdueTasks\": 4, \"myOpenTasks\": 6, \"activeGoals\": 4, \"atRiskGoals\": 1}" + END;
 
     private static final String ERROR = "{\"status\": \"error\", \"data\": null, \"timestamp\": " + TIME + ", ";
 
