@@ -88,3 +88,7 @@ export function aiErrorMessage(error: Error): string {
   }
   return error.message
 }
+
+/** Shown wherever the user starts an AI call. */
+export const AI_PRIVACY_NOTE =
+  'The text you ask the AI to work on is sent to the AI provider. Avoid personal data that you do not want to share.'

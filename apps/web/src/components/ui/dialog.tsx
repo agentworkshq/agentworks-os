@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useFocusReturn } from "@/lib/focusReturn"
 import { cn } from "@/lib/utils"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
@@ -53,6 +54,7 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const onCloseAutoFocus = useFocusReturn(props.onCloseAutoFocus)
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -63,6 +65,7 @@ function DialogContent({
           className
         )}
         {...props}
+        onCloseAutoFocus={onCloseAutoFocus}
       >
         {children}
         {showCloseButton && (

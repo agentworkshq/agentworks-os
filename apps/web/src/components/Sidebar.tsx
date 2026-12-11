@@ -123,7 +123,6 @@ export function Sidebar({
                 type="button"
                 onClick={onToggleCollapsed}
                 aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                aria-expanded={!collapsed}
                 aria-controls={controlsId}
                 className={cn(
                   itemClasses,

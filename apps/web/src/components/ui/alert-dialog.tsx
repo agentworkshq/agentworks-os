@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useFocusReturn } from "@/lib/focusReturn"
 import { cn } from "@/lib/utils"
 import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 
@@ -51,6 +52,7 @@ function AlertDialogContent({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: "default" | "sm"
 }) {
+  const onCloseAutoFocus = useFocusReturn(props.onCloseAutoFocus)
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -62,6 +64,7 @@ function AlertDialogContent({
           className
         )}
         {...props}
+        onCloseAutoFocus={onCloseAutoFocus}
       />
     </AlertDialogPortal>
   )

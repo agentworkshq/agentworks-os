@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useFocusReturn } from "@/lib/focusReturn"
 import { cn } from "@/lib/utils"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
@@ -53,6 +54,7 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const onCloseAutoFocus = useFocusReturn(props.onCloseAutoFocus)
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -64,6 +66,7 @@ function SheetContent({
           className
         )}
         {...props}
+        onCloseAutoFocus={onCloseAutoFocus}
       >
         {children}
         {showCloseButton && (

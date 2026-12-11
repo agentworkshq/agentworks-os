@@ -2,9 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { toast } from 'sonner'
 import { toastError } from '@/lib/notify'
 import { goalsKey, overviewKey } from '@/lib/queryKeys'
-import { fetchPage } from '@/lib/api'
 import * as api from './goalsApi'
-import { type Product } from './api'
 import { useChange } from './queries'
 import type { Task } from './tasksApi'
 

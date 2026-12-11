@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { toastError } from '@/lib/notify'
 import {
+  AI_PRIVACY_NOTE,
   aiErrorMessage,
   DEFAULT_SUGGESTION_COUNT,
   FOCUS_MAX_LENGTH,
@@ -116,6 +117,7 @@ export function SuggestTasksDialog({ goal, onClose }: SuggestTasksDialogProps) {
   let status = ''
   if (suggest.isPending) status = 'Generating suggestions…'
   else if (add.isPending) status = `Adding ${added} of ${chosen.length}…`
+  else if (suggest.error) status = aiErrorMessage(suggest.error)
   else if (items) status = `${items.length} ${items.length === 1 ? 'suggestion' : 'suggestions'} ready. ${chosen.length} selected.`
 
   return (
@@ -134,6 +136,7 @@ export function SuggestTasksDialog({ goal, onClose }: SuggestTasksDialogProps) {
             <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0" />
             AI suggestions can be wrong. Review before adding.
           </p>
+          <p className="text-body-sm text-muted-foreground">{AI_PRIVACY_NOTE}</p>
 
           <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
             <FormField
@@ -166,12 +169,12 @@ export function SuggestTasksDialog({ goal, onClose }: SuggestTasksDialogProps) {
           </div>
 
           {/* Announced politely: loading, the result and the progress of adding. */}
-          <p role="status" aria-live="polite" className={status && items ? 'text-body-sm text-muted-foreground' : 'sr-only'}>
+          <p aria-live="polite" className={status && items && !suggest.error ? 'text-body-sm text-muted-foreground' : 'sr-only'}>
             {status}
           </p>
 
           {suggest.error && (
-            <p role="alert" className="rounded-lg bg-destructive-surface px-3 py-2 text-body-sm text-destructive-surface-foreground">
+            <p className="rounded-lg bg-destructive-surface px-3 py-2 text-body-sm text-destructive-surface-foreground">
               {aiErrorMessage(suggest.error)}
             </p>
           )}

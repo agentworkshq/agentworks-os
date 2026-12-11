@@ -4,6 +4,7 @@ import { LoadError } from '@/components/LoadError'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
+import { aiErrorMessage } from '../aiApi'
 import { useAiEnabled, useSummarizeTask } from '../aiQueries'
 import { useTaskPermissions } from '../permissions'
 import { formFromTask, inputFromForm, type TaskForm } from '../taskForm'
@@ -137,6 +138,18 @@ function TaskPanelForm({ task, onClose, summarize }: { task: Task; onClose: () =
               disabled={!editable}
             />
           </form>
+          {summarize && (
+            // Always present while summaries are offered, so that a change of its text is announced.
+            <p aria-live="polite" className="sr-only">
+              {summarize.isPending
+                ? 'Summarizing the task…'
+                : summarize.error
+                  ? aiErrorMessage(summarize.error)
+                  : summarize.data
+                    ? 'The summary is ready.'
+                    : ''}
+            </p>
+          )}
           {summarize && (summarize.isPending || summarize.data || summarize.error) && (
             <Suspense fallback={null}>
               <TaskSummaryCard

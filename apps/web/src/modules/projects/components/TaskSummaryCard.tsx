@@ -2,7 +2,7 @@ import { Check, Copy, LoaderCircle, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { aiErrorMessage, type SummaryResult } from '../aiApi'
+import { AI_PRIVACY_NOTE, aiErrorMessage, type SummaryResult } from '../aiApi'
 
 type TaskSummaryCardProps = {
   /** The last summary, or none while the first one is being written or after a refusal. */
@@ -43,17 +43,14 @@ export function TaskSummaryCard({ result, pending, error, onRegenerate }: TaskSu
           Summary
         </h3>
         <span className="rounded-sm bg-info-surface px-2 py-0.5 text-label-sm text-info-surface-foreground">
-          AI-generated, check before using
+          Written by AI, check before using
         </span>
       </div>
 
-      {/* Announced politely: that the summary is being written, and that it is ready. */}
-      <p role="status" aria-live="polite" className="sr-only">
-        {pending ? 'Summarizing the task…' : result ? 'The summary is ready.' : ''}
-      </p>
+      <p className="text-body-sm text-muted-foreground">{AI_PRIVACY_NOTE}</p>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-destructive-surface px-3 py-2 text-body-sm text-destructive-surface-foreground">
+        <p className="rounded-lg bg-destructive-surface px-3 py-2 text-body-sm text-destructive-surface-foreground">
           {aiErrorMessage(error)}
         </p>
       )}

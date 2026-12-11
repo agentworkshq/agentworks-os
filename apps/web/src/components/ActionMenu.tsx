@@ -1,4 +1,5 @@
 import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
+import { useRef } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -18,24 +19,30 @@ type ActionMenuProps = {
 
 /** The menu of one item with its edit and delete actions. */
 export function ActionMenu({ label, onEdit, onDelete, className }: ActionMenuProps) {
+  const trigger = useRef<HTMLButtonElement>(null)
   if (!onEdit && !onDelete) return null
+  // The focus goes back to the button before the action runs, so that a dialog it opens returns here.
+  const choose = (action: () => void) => () => {
+    trigger.current?.focus()
+    action()
+  }
   return (
     // Not modal, so that a dialog opened from here is the only thing holding the focus.
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={label} className={className}>
+        <Button ref={trigger} variant="ghost" size="icon" aria-label={label} className={className}>
           <Ellipsis aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
         {onEdit && (
-          <DropdownMenuItem onSelect={onEdit}>
+          <DropdownMenuItem onSelect={choose(onEdit)}>
             <Pencil aria-hidden />
             Edit
           </DropdownMenuItem>
         )}
         {onDelete && (
-          <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+          <DropdownMenuItem variant="destructive" onSelect={choose(onDelete)}>
             <Trash2 aria-hidden />
             Delete
           </DropdownMenuItem>
