@@ -4,10 +4,10 @@ import dev.agentworkshq.os.ai.dto.AiRequest;
 import dev.agentworkshq.os.ai.dto.AiResponse;
 
 /**
- * A service that runs chat completions. Part of the public interface of the ai module, for tests and for
- * other providers; features call {@link AiGateway} instead, which adds the checks.
+ * A service that runs chat completions. Private to the ai module: every other part of the application
+ * calls {@link AiGateway}, which adds the limits, the audit entry and the protection of the input.
  */
-public interface AiProvider {
+interface AiProvider {
 
     /**
      * Runs one chat completion. Failures are thrown as application exceptions with their own error codes

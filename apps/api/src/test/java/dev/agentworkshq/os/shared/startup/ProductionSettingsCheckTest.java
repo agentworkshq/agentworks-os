@@ -54,4 +54,14 @@ class ProductionSettingsCheckTest {
         assertThat(ProductionSettingsCheck.problems(environment)).singleElement()
                 .asString().contains("demo");
     }
+
+    @Test
+    void theInsecureProviderAddressSettingIsRefusedInProduction() {
+        MockEnvironment environment = complete().withProperty("app.ai.allow-insecure-provider-url", "true");
+
+        assertThat(ProductionSettingsCheck.problems(environment)).singleElement()
+                .asString().contains("AI_ALLOW_INSECURE_PROVIDER_URL");
+        assertThat(ProductionSettingsCheck.problems(
+                complete().withProperty("app.ai.allow-insecure-provider-url", "false"))).isEmpty();
+    }
 }

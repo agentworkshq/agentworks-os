@@ -4,6 +4,8 @@ import dev.agentworkshq.os.core.service.MemberDirectory;
 import dev.agentworkshq.os.projects.dto.GoalProgress;
 import dev.agentworkshq.os.projects.dto.GoalResponse;
 import dev.agentworkshq.os.projects.entity.Goal;
+import dev.agentworkshq.os.projects.entity.Product;
+import dev.agentworkshq.os.projects.repository.ProductRepository;
 import dev.agentworkshq.os.projects.repository.GoalRepository;
 import dev.agentworkshq.os.projects.repository.GoalTaskCounts;
 import java.time.LocalDate;
@@ -23,10 +25,12 @@ class GoalMapper {
 
     private final MemberDirectory memberDirectory;
     private final GoalRepository goalRepository;
+    private final ProductRepository productRepository;
 
-    GoalMapper(MemberDirectory memberDirectory, GoalRepository goalRepository) {
+    GoalMapper(MemberDirectory memberDirectory, GoalRepository goalRepository, ProductRepository productRepository) {
         this.memberDirectory = memberDirectory;
         this.goalRepository = goalRepository;
+        this.productRepository = productRepository;
     }
 
     GoalResponse toResponse(Goal goal) {
@@ -49,8 +53,12 @@ class GoalMapper {
         Set<Long> ownerIds = goals.stream().map(Goal::getOwnerUserId).filter(id -> id != null)
                 .collect(Collectors.toSet());
         Map<Long, MemberDirectory.Member> owners = memberDirectory.members(ownerIds);
-        return goals.stream().map(goal -> toResponse(goal, owners, progress.getOrDefault(goal.getId(),
-                GoalProgress.EMPTY), today)).toList();
+        // The names of the products of the whole list, in one query.
+        Map<Long, String> productNames = productRepository
+                .findAllById(goals.stream().map(goal -> goal.getProduct().getId()).collect(Collectors.toSet()))
+                .stream().collect(Collectors.toMap(Product::getId, Product::getName));
+        return goals.stream().map(goal -> toResponse(goal, owners, productNames,
+                progress.getOrDefault(goal.getId(), GoalProgress.EMPTY), today)).toList();
     }
 
     /** The progress of each goal, found with one query. A goal without tasks is missing from the result. */
@@ -67,15 +75,16 @@ class GoalMapper {
     }
 
     /** Its health is worked out for the given day; see {@link GoalHealthCalculator}. */
-    private static GoalResponse toResponse(Goal goal, Map<Long, MemberDirectory.Member> owners, GoalProgress progress,
-                                   LocalDate today) {
+    private static GoalResponse toResponse(Goal goal, Map<Long, MemberDirectory.Member> owners,
+                                          Map<Long, String> productNames, GoalProgress progress, LocalDate today) {
         GoalResponse.Owner owner = null;
         if (goal.getOwnerUserId() != null) {
             MemberDirectory.Member member = owners.get(goal.getOwnerUserId());
             owner = new GoalResponse.Owner(goal.getOwnerUserId(), member == null ? null : member.name(),
                     member != null && member.active());
         }
-        return new GoalResponse(goal.getId(), goal.getProduct().getId(), goal.getTitle(), goal.getDescription(),
+        return new GoalResponse(goal.getId(), goal.getProduct().getId(),
+                productNames.get(goal.getProduct().getId()), goal.getTitle(), goal.getDescription(),
                 goal.getStatus(), owner, goal.getStartDate(), goal.getDueDate(), progress,
                 GoalHealthCalculator.of(goal.getStatus(), goal.getStartDate(), goal.getDueDate(), progress, today),
                 goal.getCreatedOn(), goal.getUpdatedOn());

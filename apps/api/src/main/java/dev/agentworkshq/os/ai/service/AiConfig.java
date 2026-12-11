@@ -1,6 +1,8 @@
 package dev.agentworkshq.os.ai.service;
 
+import dev.agentworkshq.os.shared.startup.InvalidSettingsException;
 import java.time.Clock;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -14,8 +16,12 @@ class AiConfig {
 
     @Bean
     AiProvider aiProvider(AiProperties properties, JsonMapper jsonMapper) {
-        // The settings print with a masked key.
-        log.info("AI settings: {}", properties);
+        List<String> problems = properties.baseUrlProblems();
+        if (!problems.isEmpty()) {
+            throw new InvalidSettingsException(problems);
+        }
+        // The settings print with a masked key and without the provider address; only its scheme and host are shown.
+        log.info("AI settings: {}, provider {}", properties, properties.endpoint());
         log.info(properties.enabled() ? "AI features are on." : "AI features are off: GROQ_API_KEY and GROQ_MODEL are not both set.");
         return new GroqProvider(properties, jsonMapper);
     }

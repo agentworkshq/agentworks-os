@@ -13,11 +13,14 @@ import org.springframework.validation.annotation.Validated;
  * @param maxInputChars     the most characters of user text sent to the provider; longer text is cut
  * @param maxOutputTokens   the most tokens an answer may have
  * @param dailyLimitPerOrg  calls per organization and UTC day, counted in memory, so a restart starts at zero
+ * @param allowInsecureProviderUrl  lets the provider address use plain http, for a local fake server only;
+ *                          production refuses to start with it
  */
 @Validated
 @ConfigurationProperties("app.ai")
 record AiProperties(@NotNull @Valid Groq groq, @Min(1) int timeoutSeconds, @Min(1) int maxInputChars,
-                    @Min(1) int maxOutputTokens, @Min(1) int dailyLimitPerOrg) {
+                    @Min(1) int maxOutputTokens, @Min(1) int dailyLimitPerOrg,
+                    boolean allowInsecureProviderUrl) {
 
     static final String DEFAULT_BASE_URL = "https://api.groq.com/openai/v1";
 
@@ -38,7 +41,42 @@ record AiProperties(@NotNull @Valid Groq groq, @Min(1) int timeoutSeconds, @Min(
         @Override
         public String toString() {
             return "Groq[apiKey=" + (apiKey.isEmpty() ? "not set" : "****") + ", model=" + model
-                    + ", baseUrl=" + baseUrl + "]";
+                    + ", baseUrl=hidden]";
+        }
+    }
+
+    /**
+     * The problems with the provider address, worded without the address itself: its user info and query
+     * can hold secrets, so nothing of it is ever printed except the scheme and host (see {@link #endpoint()}).
+     */
+    java.util.List<String> baseUrlProblems() {
+        java.net.URI uri;
+        try {
+            uri = new java.net.URI(groq.baseUrl());
+        } catch (java.net.URISyntaxException e) {
+            return java.util.List.of("GROQ_BASE_URL is not a valid address.");
+        }
+        java.util.List<String> problems = new java.util.ArrayList<>();
+        if (uri.getHost() == null || uri.getHost().isBlank()) {
+            problems.add("GROQ_BASE_URL has no host.");
+        }
+        if (uri.getRawUserInfo() != null) {
+            problems.add("GROQ_BASE_URL must not contain a user name or password.");
+        }
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(java.util.Locale.ROOT);
+        if (!scheme.equals("https") && !(scheme.equals("http") && allowInsecureProviderUrl)) {
+            problems.add("GROQ_BASE_URL must start with https://. Plain http would send the key unprotected.");
+        }
+        return problems;
+    }
+
+    /** Scheme and host of the provider address, for logging; never the path, query or user info. */
+    String endpoint() {
+        try {
+            java.net.URI uri = new java.net.URI(groq.baseUrl());
+            return uri.getScheme() + "://" + uri.getHost();
+        } catch (java.net.URISyntaxException e) {
+            return "invalid address";
         }
     }
 

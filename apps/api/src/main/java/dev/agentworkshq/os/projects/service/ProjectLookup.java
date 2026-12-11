@@ -16,7 +16,22 @@ import dev.agentworkshq.os.shared.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Component;
 
 /**
- * Finds products and teams of the caller's organization. Anything else, including deleted rows, is
+ * The order in which rows are locked. Every code path that locks rows follows it, so that two requests can
+ * wait for each other's rows but never both wait for the other:
+ *
+ * <ol>
+ *   <li>the product, with {@link #productForUpdate};</li>
+ *   <li>then the goals involved, with {@link #goalForUpdate};</li>
+ *   <li>then the task rows, one task with {@link #taskForUpdate}, several in ascending order of their ids
+ *       (the {@code lockIds…} queries of the task repository, which also come before any bulk update).</li>
+ * </ol>
+ *
+ * Teams are locked with the product or on their own, and never together with goals or tasks. Because the
+ * product comes first, a caller that starts from a goal or a task first reads only the id of its product
+ * ({@link #productIdOfGoal}, {@link #productIdOfTask}), which takes no lock, and checks who may do the
+ * change before it locks anything.
+ *
+ * <p>Finds products and teams of the caller's organization. Anything else, including deleted rows, is
  * reported as not found. The {@code ForUpdate} methods need a read-write transaction.
  * {@link TeamLookup} is the exception: its callers name the organization themselves.
  */
@@ -80,6 +95,12 @@ class ProjectLookup implements TeamLookup {
     Long productIdOfTask(Long id) {
         return taskRepository.findProductIdByIdAndOrgId(id, currentUser.orgId())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E036));
+    }
+
+    /** The product of a goal, found without loading or locking the goal itself. */
+    Long productIdOfGoal(Long id) {
+        return goalRepository.findProductIdByIdAndOrgId(id, currentUser.orgId())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorMessages.E042));
     }
 
     Goal goal(Long id) {

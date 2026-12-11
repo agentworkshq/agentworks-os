@@ -68,6 +68,7 @@ class GoalApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.status").value("success"))
                 .andExpect(jsonPath("$.data.id").value(1))
                 .andExpect(jsonPath("$.data.productId").value(product))
+                .andExpect(jsonPath("$.data.productName").value("Mobile App"))
                 .andExpect(jsonPath("$.data.title").value("Ship version 1"))
                 .andExpect(jsonPath("$.data.description").value("The first release"))
                 .andExpect(jsonPath("$.data.status").value("ACTIVE"))
@@ -86,7 +87,7 @@ class GoalApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.updatedOn").isNotEmpty());
         assertNothingInternal(created);
         assertThat(fieldNames(json(created).path("data"))).containsExactly("createdOn", "description", "dueDate",
-                "health", "id", "owner", "productId", "progress", "startDate", "status", "title", "updatedOn");
+                "health", "id", "owner", "productId", "productName", "progress", "startDate", "status", "title", "updatedOn");
         assertThat(fieldNames(json(created).path("data").path("progress"))).containsExactly("doneTasks",
                 "inProgressTasks", "overdueTasks", "percent", "totalTasks");
 

@@ -159,7 +159,8 @@ Defaults in the table are those of the API when the variable is not set. Where D
 | `DEMO_PASSWORD` | empty | Password of the demo users. Required with the `demo` profile. |
 | `GROQ_API_KEY` | empty | Groq API key. AI is on only when this and `GROQ_MODEL` are set. See [AI features](#ai-features-optional). |
 | `GROQ_MODEL` | empty | Name of the Groq model to use. There is no default. |
-| `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | Base address of the OpenAI-compatible API. |
+| `GROQ_BASE_URL` | `https://api.groq.com/openai/v1` | Base address of the OpenAI-compatible API. Must use `https` and have a host and no user name or password, or the API does not start. Only its scheme and host are logged. |
+| `AI_ALLOW_INSECURE_PROVIDER_URL` | `false` | Allows a plain `http` address in `GROQ_BASE_URL`, for a local fake server only. The API refuses to start with it in production. |
 | `AI_TIMEOUT_SECONDS` | `30` | Seconds to wait for the provider's answer. Connecting is cut off after 5 seconds. |
 | `AI_MAX_INPUT_CHARS` | `8000` | Most characters of the user's text sent in one call. |
 | `AI_MAX_OUTPUT_TOKENS` | `800` | Most tokens the provider may write in one answer. |
@@ -253,6 +254,7 @@ These are plans, not promises, and none of them is built yet.
 ## Known limitations
 
 - Email addresses are not verified at signup.
+- The goal health filter looks at the first 500 goals of a product, in the chosen order, and the dashboard goal counts at the first 1000 active goals of the organization. When a limit cuts anything, the response metadata says so (`healthFilterTruncated`, `goalCountsTruncated`).
 - Rate limits, including the AI limits, are kept in memory and count per instance. They are reset when the API restarts and are not shared between several instances.
 - Login attempts are limited per email address as well as per client address, so someone can use up another person's attempts for one window.
 - A person belongs to one organization at a time.

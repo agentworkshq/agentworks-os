@@ -7,3 +7,6 @@ app:
     invite-resend: 10000
     forgot-password: 10000
     reset-password: 10000
+  ai:
+    # The fake provider of the tests listens on plain http.
+    allow-insecure-provider-url: true

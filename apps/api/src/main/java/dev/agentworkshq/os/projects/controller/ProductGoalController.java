@@ -2,12 +2,12 @@ package dev.agentworkshq.os.projects.controller;
 
 import dev.agentworkshq.os.projects.dto.CreateGoalRequest;
 import dev.agentworkshq.os.projects.dto.GoalFilter;
+import dev.agentworkshq.os.projects.dto.GoalListMetadata;
 import dev.agentworkshq.os.projects.dto.GoalResponse;
 import dev.agentworkshq.os.projects.entity.GoalHealth;
 import dev.agentworkshq.os.projects.entity.GoalStatus;
 import dev.agentworkshq.os.projects.service.GoalService;
 import dev.agentworkshq.os.shared.dto.ApiResponse;
-import dev.agentworkshq.os.shared.dto.PageMetadata;
 import dev.agentworkshq.os.shared.paging.Paging;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -17,7 +17,6 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.net.URI;
 import java.util.List;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -72,7 +71,9 @@ public class ProductGoalController {
                 .body(ApiResponse.success("Goal created successfully", created));
     }
 
-    @Operation(summary = "List the goals of a product with their progress, filtered and sorted")
+    @Operation(summary = "List the goals of a product with their progress, filtered and sorted",
+            description = "A health filter looks at the first 500 goals of the product in the chosen order. "
+                    + "When the product has more, metadata.healthFilterTruncated is true.")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Goals",
             useReturnTypeSchema = true,
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
@@ -99,9 +100,9 @@ public class ProductGoalController {
             @Min(value = 0, message = "E018") @Max(value = Paging.MAX_PAGE, message = "E018") int page,
             @RequestParam(defaultValue = Paging.DEFAULT_SIZE)
             @Min(value = 1, message = "E019") @Max(value = Paging.MAX_SIZE, message = "E019") int size) {
-        Page<GoalResponse> result = goalService.list(productId, new GoalFilter(status, ownerId, health),
+        GoalService.GoalPage result = goalService.list(productId, new GoalFilter(status, ownerId, health),
                 sort, direction, PageRequest.of(page, size));
         return ResponseEntity.ok(ApiResponse.success("Goals retrieved successfully",
-                result.getContent(), PageMetadata.from(result)));
+                result.page().getContent(), GoalListMetadata.from(result.page(), result.healthFilterTruncated())));
     }
 }

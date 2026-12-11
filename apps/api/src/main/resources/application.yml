@@ -111,3 +111,5 @@ app:
     max-input-chars: ${AI_MAX_INPUT_CHARS:8000}
     max-output-tokens: ${AI_MAX_OUTPUT_TOKENS:800}
     daily-limit-per-org: ${AI_DAILY_LIMIT_PER_ORG:200}
+    # Plain http to the provider, for a local fake server only. Production refuses to start with it.
+    allow-insecure-provider-url: ${AI_ALLOW_INSECURE_PROVIDER_URL:false}

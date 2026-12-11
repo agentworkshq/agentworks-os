@@ -4,13 +4,12 @@ import { LoadError } from '@/components/LoadError'
 import { PageHeader } from '@/components/PageHeader'
 import { usePageParam } from '@/lib/pageParam'
 import { GoalGrid, GoalGridSkeleton } from '../components/GoalGrid'
-import { useMyGoals, useProductNames } from '../goalQueries'
+import { useMyGoals } from '../goalQueries'
 
 /** The active goals that the logged-in user owns, in every product. */
 export function MyGoalsPage() {
   const { page, goToPage, useLastPageFallback } = usePageParam()
   const goals = useMyGoals(page)
-  const productNames = useProductNames()
   const isPastEnd = useLastPageFallback(goals.data?.metadata)
 
   let content
@@ -32,7 +31,7 @@ export function MyGoalsPage() {
         goals={goals.data.items}
         metadata={goals.data.metadata}
         onPageChange={goToPage}
-        productName={(goal) => productNames.data?.get(goal.productId)}
+        showProductName
       />
     )
   }

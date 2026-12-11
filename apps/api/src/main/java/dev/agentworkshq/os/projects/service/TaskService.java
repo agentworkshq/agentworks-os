@@ -75,7 +75,9 @@ public class TaskService {
         access.requireMayAssign(request.assigneeId(), null);
         requireActiveAssignee(request.assigneeId());
         requireTeamOfProduct(request.teamId(), product.getId());
-        requireLinkableGoal(request.goalId(), product.getId());
+        if (request.goalId() != null) {
+            requireNotArchived(lockGoalOfProduct(request.goalId(), product.getId()));
+        }
         Task task = new Task();
         task.setProduct(product);
         task.setReporterUserId(currentUser.userId());
@@ -136,6 +138,10 @@ public class TaskService {
 
     @Transactional
     public TaskResponse update(Long id, UpdateTaskRequest request) {
+        // Product, then the goal, then the task: see ProjectLookup.
+        Long productId = lookup.productIdOfTask(id);
+        lookup.productForUpdate(productId);
+        Goal newGoal = request.goalId() == null ? null : lockGoalOfProduct(request.goalId(), productId);
         Task task = lookup.taskForUpdate(id);
         access.requireTaskEditor(task);
         // Unchanged people and teams are not checked again, so a task stays editable after its
@@ -150,8 +156,8 @@ public class TaskService {
         }
         // Likewise a goal that was archived after the link was made does not stop the task from changing.
         boolean goalChanged = !Objects.equals(request.goalId(), task.getGoalId());
-        if (goalChanged) {
-            requireLinkableGoal(request.goalId(), task.getProduct().getId());
+        if (goalChanged && newGoal != null) {
+            requireNotArchived(newGoal);
         }
         task.setAssigneeUserId(request.assigneeId());
         task.setTeamId(request.teamId());
@@ -204,8 +210,11 @@ public class TaskService {
 
     @Transactional
     public void delete(Long id) {
-        Task task = lookup.taskForUpdate(id);
+        Long productId = lookup.productIdOfTask(id);
         access.requireTaskManager();
+        // Product, then the task: see ProjectLookup.
+        lookup.productForUpdate(productId);
+        Task task = lookup.taskForUpdate(id);
         commentRepository.softDeleteByTaskId(task.getId(), Instant.now());
         task.setDeleted(true);
         activityLogger.log(ProjectActivityAction.TASK_DELETED, "task " + task.getId());
@@ -258,18 +267,19 @@ public class TaskService {
     }
 
     /**
-     * A new link needs a goal of the same product that is not archived. The goal is locked, so that it
-     * cannot be deleted while the task is being linked to it. A goal of another organization or a
-     * deleted one is reported as missing. {@code null} stands for no goal and is always fine.
+     * Locks a goal of the given product, after the product itself (see {@link ProjectLookup}). A goal of
+     * another organization or a deleted one is reported as missing, one of another product as wrong. The
+     * product is checked before anything is locked, so that no goal of another product is ever locked here.
      */
-    private void requireLinkableGoal(Long goalId, Long productId) {
-        if (goalId == null) {
-            return;
-        }
-        Goal goal = lookup.goalForUpdate(goalId);
-        if (!goal.getProduct().getId().equals(productId)) {
+    private Goal lockGoalOfProduct(Long goalId, Long productId) {
+        if (!lookup.productIdOfGoal(goalId).equals(productId)) {
             throw new ServiceException(ErrorMessages.E044);
         }
+        return lookup.goalForUpdate(goalId);
+    }
+
+    /** A new link needs a goal that is not archived. */
+    private static void requireNotArchived(Goal goal) {
         if (goal.getStatus() == GoalStatus.ARCHIVED) {
             throw new ServiceException(ErrorMessages.E045);
         }

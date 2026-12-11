@@ -9,11 +9,12 @@ type GoalGridProps = {
   metadata: PageMetadata
   onPageChange: (page: number) => void
   /** Names the product of a goal, for lists that mix several products. */
-  productName?: (goal: Goal) => string | undefined
+  /** Shows the name of each goal's product, for lists that span products. */
+  showProductName?: boolean
 }
 
 /** The cards of one page of goals, with the range that is shown and the page controls. */
-export function GoalGrid({ goals, metadata, onPageChange, productName }: GoalGridProps) {
+export function GoalGrid({ goals, metadata, onPageChange, showProductName }: GoalGridProps) {
   const first = metadata.currentPage * metadata.pageSize + 1
   const last = first + goals.length - 1
 
@@ -21,7 +22,7 @@ export function GoalGrid({ goals, metadata, onPageChange, productName }: GoalGri
     <div className="space-y-4">
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {goals.map((goal) => (
-          <GoalCard key={goal.id} goal={goal} productName={productName?.(goal)} />
+          <GoalCard key={goal.id} goal={goal} productName={showProductName ? goal.productName : undefined} />
         ))}
       </ul>
       <div className="flex flex-wrap items-center justify-between gap-3">

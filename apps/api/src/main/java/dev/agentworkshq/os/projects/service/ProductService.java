@@ -86,11 +86,12 @@ public class ProductService {
             throw new ServiceException(ErrorMessages.E016);
         }
         Instant now = Instant.now();
-        // The comments first: they are found through their tasks, which are hidden once deleted.
+        // The goals, then the tasks in the order of their ids: see ProjectLookup.
+        goalRepository.softDeleteByProductId(product.getId(), now);
+        taskRepository.lockIdsByProductId(product.getId());
+        // The comments before the tasks: they are found through their tasks, which are hidden once deleted.
         commentRepository.softDeleteByProductId(product.getId(), now);
         taskRepository.softDeleteByProductId(product.getId(), now);
-        // The goals after the tasks: whoever links a task to a goal holds the task first and then the goal.
-        goalRepository.softDeleteByProductId(product.getId(), now);
         product.setDeleted(true);
         log(ProjectActivityAction.PRODUCT_DELETED, product);
     }

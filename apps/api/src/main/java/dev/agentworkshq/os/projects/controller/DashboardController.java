@@ -1,5 +1,6 @@
 package dev.agentworkshq.os.projects.controller;
 
+import dev.agentworkshq.os.projects.dto.DashboardMetadata;
 import dev.agentworkshq.os.projects.dto.DashboardSummaryResponse;
 import dev.agentworkshq.os.projects.service.DashboardService;
 import dev.agentworkshq.os.shared.dto.ApiResponse;
@@ -25,7 +26,9 @@ public class DashboardController {
         this.dashboardService = dashboardService;
     }
 
-    @Operation(summary = "Count the products, teams, members, invites, tasks and goals of the organization")
+    @Operation(summary = "Count the products, teams, members, invites, tasks and goals of the organization",
+            description = "The goal counts cover at most the first 1000 active goals. When the organization has "
+                    + "more, metadata.goalCountsTruncated is true.")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Summary",
             useReturnTypeSchema = true,
             content = @Content(mediaType = JSON, examples = @ExampleObject(name = "example",
@@ -39,6 +42,8 @@ public class DashboardController {
                     value = ProjectApiExamples.NO_ORGANIZATION)))
     @GetMapping("/summary")
     public ResponseEntity<ApiResponse<DashboardSummaryResponse>> summary() {
-        return ResponseEntity.ok(ApiResponse.success("Summary retrieved successfully", dashboardService.summary()));
+        DashboardService.Summary summary = dashboardService.summary();
+        return ResponseEntity.ok(ApiResponse.success("Summary retrieved successfully", summary.counts(),
+                new DashboardMetadata(summary.goalCountsTruncated())));
     }
 }

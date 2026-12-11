@@ -14,7 +14,6 @@ const keys = {
   mine: (page: number) => [...goalsKey, 'mine', page] as const,
   options: (productId: number) => [...goalsKey, 'options', productId] as const,
   detail: (id: number) => [...goalsKey, 'detail', id] as const,
-  productNames: ['projects', 'productNames'] as const,
 }
 
 /** A goal shows its tasks' figures and the tasks show their goal, so a change to either reloads both. */
@@ -48,17 +47,6 @@ export function useGoal(id: number) {
   return useQuery({
     queryKey: keys.detail(id),
     queryFn: ({ signal }) => api.fetchGoal(id, signal),
-  })
-}
-
-/** The names of the organization's products, by id: a goal knows only the id of its product. */
-export function useProductNames() {
-  return useQuery({
-    queryKey: keys.productNames,
-    queryFn: async ({ signal }) => {
-      const { items } = await fetchPage<Product>('/api/products', 0, 100, signal)
-      return new Map(items.map((product) => [product.id, product.name]))
-    },
   })
 }
 

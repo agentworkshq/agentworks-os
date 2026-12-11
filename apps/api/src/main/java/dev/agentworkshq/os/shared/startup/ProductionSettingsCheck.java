@@ -39,6 +39,9 @@ class ProductionSettingsCheck implements BeanFactoryPostProcessor, EnvironmentAw
 
     static List<String> problems(Environment environment) {
         List<String> problems = new ArrayList<>();
+        if (Boolean.parseBoolean(environment.getProperty("app.ai.allow-insecure-provider-url", "false"))) {
+            problems.add("AI_ALLOW_INSECURE_PROVIDER_URL must not be true in production.");
+        }
         for (String name : REQUIRED) {
             String value = environment.getProperty(name);
             if (value == null || value.isBlank()) {

@@ -7,9 +7,9 @@ final class GoalApiExamples {
     private static final String END = ", \"timestamp\": " + TIME + "}";
     private static final String SUCCESS = "{\"status\": \"success\", \"message\": \"";
     private static final String ONE_PAGE =
-            ", \"metadata\": {\"currentPage\": 0, \"pageSize\": 10, \"totalPages\": 1, \"totalItems\": 1}";
+            ", \"metadata\": {\"currentPage\": 0, \"pageSize\": 10, \"totalPages\": 1, \"totalItems\": 1, \"healthFilterTruncated\": false}";
 
-    private static final String GOAL = "{\"id\": 1, \"productId\": 1, \"title\": \"Ship version 1\", "
+    private static final String GOAL = "{\"id\": 1, \"productId\": 1, \"productName\": \"Mobile App\", \"title\": \"Ship version 1\", "
             + "\"description\": \"Everything needed for the first public release\", \"status\": \"ACTIVE\", "
             + "\"owner\": {\"id\": 3, \"name\": \"Jane Doe\", \"active\": true}, "
             + "\"startDate\": \"2026-09-01\", \"dueDate\": \"2026-12-01\", "

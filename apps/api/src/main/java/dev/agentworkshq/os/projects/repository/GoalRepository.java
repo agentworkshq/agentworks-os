@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
@@ -18,6 +19,10 @@ import org.springframework.data.repository.query.Param;
 public interface GoalRepository extends JpaRepository<Goal, Long>, JpaSpecificationExecutor<Goal> {
 
     Optional<Goal> findByIdAndProductOrgId(Long id, Long orgId);
+
+    /** Only the product, so that nothing is locked or loaded before the product has been locked. */
+    @Query("select g.product.id from Goal g where g.id = :id and g.product.orgId = :orgId")
+    Optional<Long> findProductIdByIdAndOrgId(@Param("id") Long id, @Param("orgId") Long orgId);
 
     /** Holds the row until the transaction ends, so that changes to one goal happen one at a time. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -39,7 +44,7 @@ public interface GoalRepository extends JpaRepository<Goal, Long>, JpaSpecificat
             group by t.goalId""")
     List<GoalTaskCounts> countTasks(@Param("goalIds") Collection<Long> goalIds, @Param("today") LocalDate today);
 
-    /** Dates and task counts of every active goal of the organization, one row each, in one query. */
+    /** Dates and task counts of the active goals of the organization by id, one row each, in one query. */
     @Query("""
             select new dev.agentworkshq.os.projects.repository.ActiveGoalFigures(g.id, g.startDate, g.dueDate,
                 count(t),
@@ -51,8 +56,10 @@ public interface GoalRepository extends JpaRepository<Goal, Long>, JpaSpecificat
             from Goal g left join Task t on t.goalId = g.id and t.deleted = false
             where g.product.orgId = :orgId
               and g.status = dev.agentworkshq.os.projects.entity.GoalStatus.ACTIVE
-            group by g.id, g.startDate, g.dueDate""")
-    List<ActiveGoalFigures> activeGoalFigures(@Param("orgId") Long orgId, @Param("today") LocalDate today);
+            group by g.id, g.startDate, g.dueDate
+            order by g.id""")
+    List<ActiveGoalFigures> activeGoalFigures(@Param("orgId") Long orgId, @Param("today") LocalDate today,
+                                              Pageable pageable);
 
     /** Marks all goals of a product as deleted. A bulk update, so the update time is set here. */
     @Modifying(flushAutomatically = true)

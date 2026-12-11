@@ -5,10 +5,11 @@ import dev.agentworkshq.os.projects.entity.GoalStatus;
 import java.time.Instant;
 import java.time.LocalDate;
 
-/** The owner is {@code null} for a goal without one. Its name is {@code null} once the person left the organization. */
+/** {@code productName} is the name of the goal's product. The owner is {@code null} for a goal without one. Its name is {@code null} once the person left the organization. */
 public record GoalResponse(
         Long id,
         Long productId,
+        String productName,
         String title,
         String description,
         GoalStatus status,

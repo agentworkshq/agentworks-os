@@ -1,10 +1,10 @@
 package dev.agentworkshq.os.projects.controller;
 
+import dev.agentworkshq.os.projects.dto.GoalListMetadata;
 import dev.agentworkshq.os.projects.dto.GoalResponse;
 import dev.agentworkshq.os.projects.dto.UpdateGoalRequest;
 import dev.agentworkshq.os.projects.service.GoalService;
 import dev.agentworkshq.os.shared.dto.ApiResponse;
-import dev.agentworkshq.os.shared.dto.PageMetadata;
 import dev.agentworkshq.os.shared.paging.Paging;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -61,7 +61,7 @@ public class GoalController {
             @Min(value = 1, message = "E019") @Max(value = Paging.MAX_SIZE, message = "E019") int size) {
         Page<GoalResponse> result = goalService.mine(sort, direction, PageRequest.of(page, size));
         return ResponseEntity.ok(ApiResponse.success("Goals retrieved successfully",
-                result.getContent(), PageMetadata.from(result)));
+                result.getContent(), GoalListMetadata.from(result, false)));
     }
 
     @Operation(summary = "Get a goal with its progress and health")

@@ -29,6 +29,7 @@ export type GoalProgress = {
 export type Goal = {
   id: number
   productId: number
+  productName: string
   title: string
   description: string | null
   status: GoalStatus

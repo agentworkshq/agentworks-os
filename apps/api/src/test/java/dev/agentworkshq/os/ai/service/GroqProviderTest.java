@@ -23,7 +23,7 @@ class GroqProviderTest {
     void setUp() {
         fake.reset();
         provider = new GroqProvider(new AiProperties(
-                new AiProperties.Groq(FakeGroq.KEY, "test-model", fake.baseUrl()), 1, 8000, 800, 200),
+                new AiProperties.Groq(FakeGroq.KEY, "test-model", fake.baseUrl()), 1, 8000, 800, 200, true),
                 JsonMapper.builder().build());
     }
 

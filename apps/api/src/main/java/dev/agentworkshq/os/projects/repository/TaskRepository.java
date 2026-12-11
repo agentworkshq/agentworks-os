@@ -47,6 +47,14 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
             nativeQuery = true)
     List<Long> lockIdsByProductId(@Param("productId") Long productId);
 
+    /**
+     * Locks every task of the goal until the transaction ends and returns their ids, always in the order of
+     * the ids. Native, so that only the rows are locked and none is loaded.
+     */
+    @Query(value = "SELECT ID FROM TASKS WHERE GOAL_ID = :goalId AND IS_DELETED = FALSE ORDER BY ID FOR UPDATE",
+            nativeQuery = true)
+    List<Long> lockIdsByGoalId(@Param("goalId") Long goalId);
+
     /** One column of the board, from the first task to the last. */
     @Query("""
             select t from Task t
